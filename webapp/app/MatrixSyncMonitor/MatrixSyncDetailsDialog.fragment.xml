@@ -1,0 +1,211 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout">
+
+    <Dialog
+        title="Matrix Sync Batch #{detailsDialog>/batchNumber} Details"
+        contentWidth="80%"
+        contentHeight="70%"
+        resizable="true"
+        draggable="true">
+
+        <content>
+            <VBox class="sapUiSmallMargin">
+
+                <!-- Batch Summary -->
+                <Panel headerText="Batch Summary" class="sapUiNoMargin">
+                    <l:HorizontalLayout class="sapUiSmallMargin">
+                        <l:VerticalLayout class="sapUiMediumMarginEnd">
+                            <Label text="Status" design="Bold" />
+                            <ObjectStatus
+                                text="{detailsDialog>/status}"
+                                state="{
+                                    path: 'detailsDialog>/status',
+                                    formatter: '.formatStatusState'
+                                }" />
+                        </l:VerticalLayout>
+
+                        <l:VerticalLayout class="sapUiMediumMarginEnd">
+                            <Label text="Total Events" design="Bold" />
+                            <Text text="{detailsDialog>/totalEvents}" />
+                        </l:VerticalLayout>
+
+                        <l:VerticalLayout class="sapUiMediumMarginEnd">
+                            <Label text="Succeeded" design="Bold" />
+                            <ObjectNumber
+                                number="{detailsDialog>/eventsSucceeded}"
+                                state="Success" />
+                        </l:VerticalLayout>
+
+                        <l:VerticalLayout class="sapUiMediumMarginEnd">
+                            <Label text="Failed" design="Bold" />
+                            <ObjectNumber
+                                number="{detailsDialog>/eventsFailed}"
+                                state="{= ${detailsDialog>/eventsFailed} > 0 ? 'Error' : 'None' }" />
+                        </l:VerticalLayout>
+
+                        <l:VerticalLayout class="sapUiMediumMarginEnd">
+                            <Label text="Started At" design="Bold" />
+                            <Text text="{
+                                path: 'detailsDialog>/startedAt',
+                                formatter: '.formatDateTime'
+                            }" />
+                        </l:VerticalLayout>
+
+                        <l:VerticalLayout>
+                            <Label text="Duration" design="Bold" />
+                            <Text text="{
+                                parts: ['detailsDialog>/startedAt', 'detailsDialog>/completedAt'],
+                                formatter: '.formatDuration'
+                            }" />
+                        </l:VerticalLayout>
+                    </l:HorizontalLayout>
+                </Panel>
+
+                <!-- Events Table -->
+                <Table
+                    id="matrixEventsTable"
+                    items="{detailsDialog>/items}"
+                    growing="true"
+                    growingThreshold="20"
+                    mode="SingleSelectMaster"
+                    selectionChange="onEventSelected"
+                    class="sapUiSmallMarginTop">
+
+                    <headerToolbar>
+                        <OverflowToolbar>
+                            <Title text="Events ({detailsDialog>/items/length})" level="H3" />
+                            <ToolbarSpacer />
+                            <Button
+                                text="View in TimeSheet"
+                                icon="sap-icon://navigation-right-arrow"
+                                press="onNavigateToTimeSheet"
+                                enabled="{= ${detailsDialog>/selectedEvent} !== null }" />
+                        </OverflowToolbar>
+                    </headerToolbar>
+
+                    <columns>
+                        <Column width="3rem">
+                            <Text text="#" />
+                        </Column>
+                        <Column width="8rem">
+                            <Text text="Employee ID" />
+                        </Column>
+                        <Column width="6rem">
+                            <Text text="Type" />
+                        </Column>
+                        <Column width="15rem">
+                            <Text text="Input (Matrix)" />
+                        </Column>
+                        <Column width="15rem">
+                            <Text text="Output (SF)" />
+                        </Column>
+                        <Column width="12rem">
+                            <Text text="SF UUID" />
+                        </Column>
+                        <Column width="8rem">
+                            <Text text="Duration" />
+                        </Column>
+                        <Column width="8rem">
+                            <Text text="Status" />
+                        </Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem type="Active">
+                            <cells>
+                                <Text text="{detailsDialog>itemSequence}" />
+
+                                <Text text="{detailsDialog>employeeId}" class="sapUiTinyMarginEnd" />
+
+                                <ObjectStatus
+                                    text="{detailsDialog>checkType}"
+                                    state="{= ${detailsDialog>checkType} === 'In' ? 'Information' : 'Warning' }" />
+
+                                <!-- Input JSON -->
+                                <VBox>
+                                    <Button
+                                        text="View Input JSON"
+                                        icon="sap-icon://accept"
+                                        type="Transparent"
+                                        press="onViewJSON">
+                                        <customData>
+                                            <core:CustomData key="jsonType" value="input" />
+                                            <core:CustomData key="jsonData" value="{detailsDialog>originalRequestJson}" />
+                                        </customData>
+                                    </Button>
+                                </VBox>
+
+                                <!-- Output JSON -->
+                                <VBox>
+                                    <Button
+                                        text="View Output JSON"
+                                        icon="sap-icon://output"
+                                        type="Transparent"
+                                        press="onViewJSON">
+                                        <customData>
+                                            <core:CustomData key="jsonType" value="output" />
+                                            <core:CustomData key="jsonData" value="{detailsDialog>transformedPayload}" />
+                                        </customData>
+                                    </Button>
+                                </VBox>
+
+                                <!-- SF UUID -->
+                                <VBox>
+                                    <Text text="{detailsDialog>sfTimeEventUUID}" />
+                                    <Link
+                                        text="View Response"
+                                        press="onViewJSON"
+                                        visible="{= ${detailsDialog>cpiResponseBody} !== '' }">
+                                        <customData>
+                                            <core:CustomData key="jsonType" value="response" />
+                                            <core:CustomData key="jsonData" value="{detailsDialog>cpiResponseBody}" />
+                                        </customData>
+                                    </Link>
+                                </VBox>
+
+                                <!-- Duration -->
+                                <VBox>
+                                    <Text text="{detailsDialog>durationMs} ms" />
+                                    <Text
+                                        text="Sent: {
+                                            path: 'detailsDialog>cpiRequestSent',
+                                            formatter: '.formatTime'
+                                        }"
+                                        class="sapUiTinyText" />
+                                    <Text
+                                        text="Received: {
+                                            path: 'detailsDialog>cpiResponseReceived',
+                                            formatter: '.formatTime'
+                                        }"
+                                        class="sapUiTinyText" />
+                                </VBox>
+
+                                <!-- Status -->
+                                <VBox>
+                                    <ObjectStatus
+                                        text="{detailsDialog>status}"
+                                        state="{
+                                            path: 'detailsDialog>status',
+                                            formatter: '.formatStatusState'
+                                        }" />
+                                    <Text
+                                        text="{detailsDialog>errorMessage}"
+                                        class="sapUiTinyText"
+                                        visible="{= ${detailsDialog>errorMessage} !== '' }" />
+                                </VBox>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+
+            </VBox>
+        </content>
+
+        <beginButton>
+            <Button text="Close" press="onCloseDetailsDialog" />
+        </beginButton>
+    </Dialog>
+
+</core:FragmentDefinition>

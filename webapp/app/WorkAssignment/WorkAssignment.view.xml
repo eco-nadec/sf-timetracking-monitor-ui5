@@ -1,0 +1,37 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.WorkAssignment.WorkAssignment"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page
+        title="Work Assignment"
+        showNavButton="true"
+        navButtonPress="onNavBack"
+        backgroundDesign="Solid">
+
+        <headerContent>
+            <Button
+                text="Sync"
+                icon="sap-icon://synchronize"
+                type="Transparent"
+                press="onSync"
+                visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
+        </headerContent>
+
+        <content>
+            <IllustratedMessage
+                illustrationType="sapIllus-EmptyList"
+                title="Work Assignments"
+                description="Work assignment list will be displayed here after syncing with SuccessFactors."
+                class="sapUiMediumMargin">
+                <additionalContent>
+                    <Button
+                        text="Sync Work Assignments"
+                        type="Emphasized"
+                        press="onSync"
+                        visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
+                </additionalContent>
+            </IllustratedMessage>
+        </content>
+    </Page>
+</mvc:View>

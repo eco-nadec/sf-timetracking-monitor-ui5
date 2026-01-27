@@ -1,0 +1,201 @@
+{
+  "_version": "1.58.0",
+  "sap.app": {
+    "id": "timeTracking.monitor",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "dataSources": {
+      "timetrackingService": {
+        "uri": "/odata/v4/timetracking/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      },
+      "authService": {
+        "uri": "/odata/v4/auth/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://time-account"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "rootView": {
+      "viewName": "timeTracking.monitor.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "app"
+    },
+    "dependencies": {
+      "minUI5Version": "1.140.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {},
+        "sap.f": {},
+        "sap.tnt": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "timeTracking.monitor.i18n.i18n"
+        }
+      },
+      "timetracking": {
+        "dataSource": "timetrackingService",
+        "type": "sap.ui.model.odata.v4.ODataModel",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": false
+        }
+      },
+      "auth": {
+        "dataSource": "authService",
+        "type": "sap.ui.model.odata.v4.ODataModel",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": false
+        }
+      }
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "viewPath": "timeTracking.monitor.app",
+        "controlId": "appContent",
+        "controlAggregation": "pages",
+        "async": true
+      },
+      "routes": [
+        {
+          "name": "RouteLogin",
+          "pattern": "",
+          "target": "TargetLogin"
+        },
+        {
+          "name": "RouteHome",
+          "pattern": "Home",
+          "target": "TargetHome"
+        },
+        {
+          "name": "RouteWorkAssignment",
+          "pattern": "WorkAssignment",
+          "target": "TargetWorkAssignment"
+        },
+        {
+          "name": "RouteTimeSheet",
+          "pattern": "TimeSheet",
+          "target": "TargetTimeSheet"
+        },
+        {
+          "name": "RouteConflicts",
+          "pattern": "Conflicts",
+          "target": "TargetConflicts"
+        },
+        {
+          "name": "RouteSyncMonitor",
+          "pattern": "SyncMonitor",
+          "target": "TargetSyncMonitor"
+        },
+        {
+          "name": "RouteMatrixSyncMonitor",
+          "pattern": "MatrixSyncMonitor",
+          "target": "TargetMatrixSyncMonitor"
+        },
+        {
+          "name": "RouteDeleteTimesheet",
+          "pattern": "DeleteTimesheet",
+          "target": "TargetDeleteTimesheet"
+        },
+        {
+          "name": "RouteCreateMatrixRequest",
+          "pattern": "CreateMatrixRequest",
+          "target": "TargetCreateMatrixRequest"
+        }
+      ],
+      "targets": {
+        "TargetLogin": {
+          "viewType": "XML",
+          "viewId": "Login",
+          "viewName": "Login/Login"
+        },
+        "TargetHome": {
+          "viewType": "XML",
+          "viewId": "Home",
+          "viewName": "Home/Home"
+        },
+        "TargetWorkAssignment": {
+          "viewType": "XML",
+          "viewId": "WorkAssignment",
+          "viewName": "WorkAssignment/WorkAssignment"
+        },
+        "TargetTimeSheet": {
+          "viewType": "XML",
+          "viewId": "TimeSheet",
+          "viewName": "TimeSheet/TimeSheet"
+        },
+        "TargetConflicts": {
+          "viewType": "XML",
+          "viewId": "Conflicts",
+          "viewName": "Conflicts/Conflicts"
+        },
+        "TargetSyncMonitor": {
+          "viewType": "XML",
+          "viewId": "SyncMonitor",
+          "viewName": "SyncMonitor/SyncMonitor"
+        },
+        "TargetMatrixSyncMonitor": {
+          "viewType": "XML",
+          "viewId": "MatrixSyncMonitor",
+          "viewName": "MatrixSyncMonitor/MatrixSyncMonitor"
+        },
+        "TargetDeleteTimesheet": {
+          "viewType": "XML",
+          "viewId": "DeleteTimesheet",
+          "viewName": "DeleteTimesheet/DeleteTimesheet"
+        },
+        "TargetCreateMatrixRequest": {
+          "viewType": "XML",
+          "viewId": "CreateMatrixRequest",
+          "viewName": "CreateMatrixRequest/CreateMatrixRequest"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,173 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.SyncMonitor.SyncMonitor"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f">
+
+    <Page
+        title="SF Time Events Sync Monitor"
+        showNavButton="true"
+        navButtonPress="onNavBack">
+
+        <headerContent>
+            <Button
+                icon="sap-icon://refresh"
+                tooltip="Refresh"
+                press="onRefresh" />
+        </headerContent>
+
+        <content>
+            <VBox class="sapUiSmallMargin">
+                <!-- Active Syncs Section -->
+                <Panel
+                    headerText="Active Syncs ({= ${monitor>/activeSyncs}.length })"
+                    class="sapUiSmallMarginBottom">
+                    <content>
+                        <List
+                            items="{monitor>/activeSyncs}"
+                            noDataText="No active syncs"
+                            mode="None">
+                            <CustomListItem>
+                                <VBox class="sapUiSmallMargin">
+                                    <!-- Batch Header -->
+                                    <HBox justifyContent="SpaceBetween" alignItems="Center">
+                                        <VBox>
+                                            <Title text="Batch #{batchNumber}" level="H4" />
+                                            <Text text="Started: {
+                                                path: 'monitor>startedAt',
+                                                formatter: '.formatDate'
+                                            }" class="sapUiTinyMarginTop" />
+                                        </VBox>
+                                        <ObjectStatus
+                                            text="{monitor>status}"
+                                            state="{
+                                                path: 'monitor>status',
+                                                formatter: '.getStatusState'
+                                            }" />
+                                    </HBox>
+
+                                    <!-- Progress Bar -->
+                                    <ProgressIndicator
+                                        percentValue="{monitor>progressPercent}"
+                                        displayValue="{monitor>progressPercent}%"
+                                        state="Information"
+                                        class="sapUiSmallMarginTop" />
+
+                                    <!-- Details -->
+                                    <HBox class="sapUiTinyMarginTop">
+                                        <VBox class="sapUiSmallMarginEnd">
+                                            <Label text="Date Range:" />
+                                            <Text text="{monitor>fromDate} to {monitor>toDate}" />
+                                        </VBox>
+                                        <VBox class="sapUiSmallMarginEnd">
+                                            <Label text="Records:" />
+                                            <Text text="{monitor>recordsProcessed} / {monitor>totalRecords}" />
+                                        </VBox>
+                                        <VBox>
+                                            <Label text="Duration:" />
+                                            <Text text="{
+                                                parts: [
+                                                    {path: 'monitor>startedAt'},
+                                                    {path: 'monitor>completedAt'}
+                                                ],
+                                                formatter: '.formatDuration'
+                                            }" />
+                                        </VBox>
+                                    </HBox>
+
+                                    <!-- Action Buttons -->
+                                    <HBox class="sapUiSmallMarginTop">
+                                        <Button
+                                            text="Cancel"
+                                            type="Reject"
+                                            press="onCancelSync"
+                                            visible="{= ${monitor>status} === 'IN_PROGRESS' }"
+                                            class="sapUiTinyMarginEnd" />
+                                        <Button
+                                            text="View Details"
+                                            type="Default"
+                                            press="onViewBatchDetails" />
+                                    </HBox>
+                                </VBox>
+                            </CustomListItem>
+                        </List>
+                    </content>
+                </Panel>
+
+                <!-- Sync History Section -->
+                <Panel headerText="Sync History">
+                    <content>
+                        <Table
+                            items="{monitor>/syncHistory}"
+                            growing="true"
+                            growingThreshold="20"
+                            mode="None">
+                            <columns>
+                                <Column width="8rem">
+                                    <Text text="Batch #" />
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Status" />
+                                </Column>
+                                <Column width="18rem">
+                                    <Text text="Date Range" />
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Records" />
+                                </Column>
+                                <Column width="15rem">
+                                    <Text text="Started At" />
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Duration" />
+                                </Column>
+                                <Column width="12rem">
+                                    <Text text="Actions" />
+                                </Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{monitor>batchNumber}" />
+                                        <ObjectStatus
+                                            text="{monitor>status}"
+                                            state="{
+                                                path: 'monitor>status',
+                                                formatter: '.getStatusState'
+                                            }" />
+                                        <Text text="{monitor>fromDate} - {monitor>toDate}" />
+                                        <Text text="{monitor>recordsProcessed}" />
+                                        <Text text="{
+                                            path: 'monitor>startedAt',
+                                            formatter: '.formatDate'
+                                        }" />
+                                        <Text text="{
+                                            parts: [
+                                                {path: 'monitor>startedAt'},
+                                                {path: 'monitor>completedAt'}
+                                            ],
+                                            formatter: '.formatDuration'
+                                        }" />
+                                        <HBox>
+                                            <Button
+                                                text="Resume"
+                                                type="Emphasized"
+                                                press="onResumeSync"
+                                                visible="{= ${monitor>status} === 'FAILED' &amp;&amp; ${monitor>canResume} }"
+                                                class="sapUiTinyMarginEnd" />
+                                            <Button
+                                                text="Details"
+                                                type="Default"
+                                                press="onViewBatchDetails" />
+                                        </HBox>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </content>
+                </Panel>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

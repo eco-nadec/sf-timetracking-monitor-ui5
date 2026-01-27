@@ -1,0 +1,114 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.DeleteTimesheet.DeleteTimesheet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Page title="Delete Timesheet" showNavButton="false">
+        <headerContent>
+            <Button icon="sap-icon://refresh" press="onRefresh" tooltip="Refresh" />
+        </headerContent>
+
+        <content>
+            <VBox class="sapUiSmallMargin">
+                <!-- Search/Filter Panel -->
+                <Panel headerText="Search Criteria" expandable="true" expanded="true">
+                    <content>
+                        <VBox class="sapUiSmallMargin">
+                            <Label text="Employee ID" />
+                            <Input
+                                value="{deleteModel>/searchEmployeeId}"
+                                placeholder="Enter employee ID"
+                                class="sapUiSmallMarginBottom" />
+
+                            <Label text="Date Range" />
+                            <HBox class="sapUiSmallMarginBottom">
+                                <DatePicker value="{deleteModel>/dateFrom}" placeholder="From Date" />
+                                <Text text="to" class="sapUiTinyMarginBegin sapUiTinyMarginEnd" />
+                                <DatePicker value="{deleteModel>/dateTo}" placeholder="To Date" />
+                            </HBox>
+
+                            <Button
+                                text="Search"
+                                press="onSearch"
+                                type="Emphasized"
+                                icon="sap-icon://search"
+                                class="sapUiSmallMarginTop" />
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- Results Table -->
+                <Panel
+                    headerText="Search Results ({deleteModel>/timesheets/length} records)"
+                    class="sapUiSmallMarginTop"
+                    visible="{= ${deleteModel>/timesheets/length} > 0 }">
+                    <content>
+                        <VBox>
+                            <Table
+                                id="timesheetTable"
+                                items="{deleteModel>/timesheets}"
+                                mode="MultiSelect"
+                                selectionChange="onSelectionChange">
+                                <columns>
+                                    <Column width="15%">
+                                        <Text text="Employee ID" />
+                                    </Column>
+                                    <Column width="25%">
+                                        <Text text="Employee Name" />
+                                    </Column>
+                                    <Column width="15%">
+                                        <Text text="Date" />
+                                    </Column>
+                                    <Column width="15%">
+                                        <Text text="Event Type" />
+                                    </Column>
+                                    <Column width="20%">
+                                        <Text text="Timestamp" />
+                                    </Column>
+                                    <Column width="10%">
+                                        <Text text="Status" />
+                                    </Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem type="Active">
+                                        <cells>
+                                            <Text text="{deleteModel>workAssignmentId}" />
+                                            <Text text="{deleteModel>employeeName}" />
+                                            <Text text="{path: 'deleteModel>eventDate', formatter: '.formatDate'}" />
+                                            <Text text="{deleteModel>timeEventTypeCode}" />
+                                            <Text text="{path: 'deleteModel>timestampUTC', formatter: '.formatDateTime'}" />
+                                            <ObjectStatus
+                                                text="{deleteModel>approvalStatusCode}"
+                                                state="{= ${deleteModel>approvalStatusCode} === 'APPROVED' ? 'Success' : 'Warning' }" />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+
+                            <OverflowToolbar class="sapUiTinyMarginTop">
+                                <ToolbarSpacer />
+                                <Text text="{deleteModel>/selectedCount} selected" class="sapUiTinyMarginEnd" />
+                                <Button
+                                    text="Delete Selected"
+                                    press="onDeleteSelected"
+                                    type="Reject"
+                                    icon="sap-icon://delete"
+                                    enabled="{= ${deleteModel>/selectedCount} > 0}" />
+                            </OverflowToolbar>
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- Empty State -->
+                <IllustratedMessage
+                    illustrationType="sapIllus-EmptyList"
+                    title="No Results"
+                    description="Use the search criteria above to find timesheet records"
+                    visible="{= ${deleteModel>/searchPerformed} === true &amp;&amp; ${deleteModel>/timesheets/length} === 0 }" />
+
+            </VBox>
+        </content>
+    </Page>
+
+</mvc:View>

@@ -1,0 +1,308 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.TimeSheet.TimeSheet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Page
+        title="Employee Time Tracking"
+        showNavButton="true"
+        navButtonPress="onNavBack"
+        showHeader="false"
+        class="timesheetPageBackground"
+        backgroundDesign="Solid">
+
+        <content>
+            <VBox class="timesheetPageContent">
+
+                <!-- Page Title Header -->
+                <HBox class="timesheetPageHeader" alignItems="Center" justifyContent="SpaceBetween">
+                    <HBox alignItems="Center">
+                        <core:Icon src="sap-icon://navigation-left-arrow" color="#1e293b" class="timesheetBackIcon" press="onNavBack" />
+                        <Title text="Employee Time Tracking" class="timesheetPageTitle" level="H2" />
+                    </HBox>
+                    <HBox alignItems="Center">
+                        <Button
+                            icon="sap-icon://refresh"
+                            tooltip="Refresh"
+                            type="Transparent"
+                            press="onRefresh"
+                            class="sapUiTinyMarginEnd" />
+                        <Button
+                            text="Sync"
+                            icon="sap-icon://synchronize"
+                            type="Transparent"
+                            press="onSync"
+                            visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
+                    </HBox>
+                </HBox>
+
+                <!-- Filter Bar -->
+                <HBox wrap="Wrap" alignItems="End" class="sapUiMediumMarginBottom sapUiSmallMarginTop">
+                    <!-- Employee Filter -->
+                    <VBox class="sapUiSmallMarginEnd">
+                        <Label text="Employee" design="Bold" class="sapUiSmallMarginBottom" />
+                        <Input
+                            id="employeeFilter"
+                            width="200px"
+                            value="{timesheet>/employeeFilterDisplay}"
+                            showValueHelp="true"
+                            valueHelpRequest="onEmployeeValueHelpRequest"
+                            placeholder="Select employee..." />
+                    </VBox>
+
+                    <!-- Date Range Filter -->
+                    <VBox class="sapUiSmallMarginEnd">
+                        <Label text="From Date" design="Bold" class="sapUiSmallMarginBottom" />
+                        <DatePicker
+                            id="dateFromFilter"
+                            width="150px"
+                            placeholder="Start date"
+                            displayFormat="MMM d, yyyy"
+                            valueFormat="yyyy-MM-dd"
+                            change="onDateFilterChange" />
+                    </VBox>
+
+                    <VBox class="sapUiSmallMarginEnd">
+                        <Label text="To Date" design="Bold" class="sapUiSmallMarginBottom" />
+                        <DatePicker
+                            id="dateToFilter"
+                            width="150px"
+                            placeholder="End date"
+                            displayFormat="MMM d, yyyy"
+                            valueFormat="yyyy-MM-dd"
+                            change="onDateFilterChange" />
+                    </VBox>
+
+                    <!-- Pairing Status Filter -->
+                    <VBox class="sapUiSmallMarginEnd">
+                        <Label text="Pairing Status" design="Bold" class="sapUiSmallMarginBottom" />
+                        <Select
+                            id="pairingStatusFilter"
+                            width="150px"
+                            change="onFilterChange">
+                            <core:Item key="ALL" text="All" />
+                            <core:Item key="PAIRED" text="Paired" />
+                            <core:Item key="UNPAIRED" text="Unpaired" />
+                        </Select>
+                    </VBox>
+
+                    <!-- Validation Status Filter -->
+                    <VBox class="sapUiSmallMarginEnd">
+                        <Label text="Validation" design="Bold" class="sapUiSmallMarginBottom" />
+                        <Select
+                            id="validationFilter"
+                            width="150px"
+                            change="onFilterChange">
+                            <core:Item key="ALL" text="All" />
+                            <core:Item key="VALID" text="Valid" />
+                            <core:Item key="HAS_ISSUES" text="Has Issues" />
+                        </Select>
+                    </VBox>
+
+                    <!-- Clear Filters Button -->
+                    <VBox>
+                        <Label text=" " class="sapUiSmallMarginBottom" />
+                        <Button
+                            id="clearAllFiltersBtn"
+                            text="Clear Filters"
+                            icon="sap-icon://clear-filter"
+                            type="Transparent"
+                            press="onClearAllFilters"
+                            tooltip="Clear all filters" />
+                    </VBox>
+                </HBox>
+
+                <!-- Results Summary with Paging -->
+                <HBox class="timesheetSummaryBar" alignItems="Center" justifyContent="SpaceBetween">
+                    <Text id="resultsCount" text="{timesheet>/resultsCountText}" class="timesheetResultsText" />
+                    <HBox alignItems="Center" class="timesheetPagingControls">
+                        <Button
+                            id="prevPageBtn"
+                            icon="sap-icon://navigation-left-arrow"
+                            type="Transparent"
+                            press="onPrevPage"
+                            enabled="{timesheet>/canGoPrevious}"
+                            class="timesheetPagingBtn" />
+                        <Text id="pageInfo" text="{timesheet>/pageInfoText}" class="timesheetPageInfo" />
+                        <Button
+                            id="nextPageBtn"
+                            icon="sap-icon://navigation-right-arrow"
+                            type="Transparent"
+                            press="onNextPage"
+                            enabled="{timesheet>/canGoNext}"
+                            class="timesheetPagingBtn" />
+                        <Select
+                            id="pageSizeSelect"
+                            selectedKey="{timesheet>/pageSize}"
+                            change="onPageSizeChange"
+                            class="timesheetPageSizeSelect">
+                            <core:Item key="20" text="20 per page" />
+                            <core:Item key="50" text="50 per page" />
+                            <core:Item key="100" text="100 per page" />
+                        </Select>
+                    </HBox>
+                </HBox>
+
+                <!-- Table Card -->
+                <VBox class="timesheetTableCard">
+                    <Table
+                        id="timeTrackingTable"
+                        items="{timesheet>/timeTrackingRecords}"
+                        growing="true"
+                        growingThreshold="20"
+                        mode="SingleSelectMaster"
+                        noDataText="No time tracking records found. Please sync with SuccessFactors."
+                        busyIndicatorDelay="0"
+                        busy="{timesheet>/isLoading}">
+                    <columns>
+                        <Column width="10rem">
+                            <Text text="Date" />
+                        </Column>
+                        <Column width="15rem">
+                            <Text text="Employee" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Check-In" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Check-Out" />
+                        </Column>
+                        <Column width="8rem">
+                            <Text text="Hours" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Status" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Validation" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Actions" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Check-In Source" />
+                        </Column>
+                        <Column width="9rem">
+                            <Text text="Check-In Batch" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Check-Out Source" />
+                        </Column>
+                        <Column width="9rem">
+                            <Text text="Check-Out Batch" />
+                        </Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text text="{
+                                    path: 'timesheet>eventDate',
+                                    formatter: '.formatDate'
+                                }" />
+                                <VBox>
+                                    <Text text="{timesheet>employeeName}" />
+                                    <Text text="ID: {timesheet>employeeId}" class="sapUiTinyMarginTop">
+                                        <customData>
+                                            <core:CustomData key="style" value="font-size: 0.875rem; color: #6a6d70;" />
+                                        </customData>
+                                    </Text>
+                                </VBox>
+                                <VBox>
+                                    <Text text="{
+                                        path: 'timesheet>checkInTime',
+                                        formatter: '.formatTime'
+                                    }" />
+                                    <ObjectStatus
+                                        text="{timesheet>checkInStatus}"
+                                        state="{
+                                            path: 'timesheet>checkInStatus',
+                                            formatter: '.getStatusState'
+                                        }"
+                                        class="sapUiTinyMarginTop" />
+                                </VBox>
+                                <VBox>
+                                    <Text text="{
+                                        path: 'timesheet>checkOutTime',
+                                        formatter: '.formatTime'
+                                    }" />
+                                    <ObjectStatus
+                                        text="{timesheet>checkOutStatus}"
+                                        state="{
+                                            path: 'timesheet>checkOutStatus',
+                                            formatter: '.getStatusState'
+                                        }"
+                                        class="sapUiTinyMarginTop" />
+                                </VBox>
+                                <Text text="{
+                                    path: 'timesheet>totalHoursWorked',
+                                    formatter: '.formatHours'
+                                } hrs" />
+                                <ObjectStatus
+                                    text="{
+                                        path: 'timesheet>isPaired',
+                                        formatter: '.getPairingText'
+                                    }"
+                                    state="{
+                                        path: 'timesheet>isPaired',
+                                        formatter: '.getPairingState'
+                                    }" />
+                                <ObjectStatus
+                                    text="{
+                                        path: 'timesheet>hasConflicts',
+                                        formatter: '.getConflictText'
+                                    }"
+                                    state="{
+                                        path: 'timesheet>hasConflicts',
+                                        formatter: '.getConflictState'
+                                    }" />
+                                <Button
+                                    text="View Details"
+                                    type="Emphasized"
+                                    press="onViewDetails" />
+
+                                <!-- Check-In Source -->
+                                <HBox visible="{= ${timesheet>checkInTime} !== null }">
+                                    <core:Icon
+                                        src="{= ${timesheet>checkInSource} === 'MATRIX' ? 'sap-icon://kpi-managing-my-area' : ${timesheet>checkInSource} === 'SF_DIRECT' ? 'sap-icon://customer-history' : 'sap-icon://edit' }"
+                                        color="{= ${timesheet>checkInSource} === 'MATRIX' ? '#0070F2' : ${timesheet>checkInSource} === 'SF_DIRECT' ? '#107E3E' : '#6A6D70' }"
+                                        class="sapUiTinyMarginEnd" />
+                                    <Text text="{timesheet>checkInSource}" />
+                                </HBox>
+
+                                <!-- Check-In Batch -->
+                                <ObjectStatus
+                                    text="{
+                                        parts: ['timesheet>checkInSource', 'timesheet>checkInMatrixBatchNumber', 'timesheet>checkInSFSyncBatchNumber'],
+                                        formatter: '.formatBatchNumber'
+                                    }"
+                                    state="Information"
+                                    visible="{= ${timesheet>checkInMatrixBatchNumber} > 0 || ${timesheet>checkInSFSyncBatchNumber} > 0 }" />
+
+                                <!-- Check-Out Source -->
+                                <HBox visible="{= ${timesheet>checkOutTime} !== null }">
+                                    <core:Icon
+                                        src="{= ${timesheet>checkOutSource} === 'MATRIX' ? 'sap-icon://kpi-managing-my-area' : ${timesheet>checkOutSource} === 'SF_DIRECT' ? 'sap-icon://customer-history' : 'sap-icon://edit' }"
+                                        color="{= ${timesheet>checkOutSource} === 'MATRIX' ? '#0070F2' : ${timesheet>checkOutSource} === 'SF_DIRECT' ? '#107E3E' : '#6A6D70' }"
+                                        class="sapUiTinyMarginEnd" />
+                                    <Text text="{timesheet>checkOutSource}" />
+                                </HBox>
+
+                                <!-- Check-Out Batch -->
+                                <ObjectStatus
+                                    text="{
+                                        parts: ['timesheet>checkOutSource', 'timesheet>checkOutMatrixBatchNumber', 'timesheet>checkOutSFSyncBatchNumber'],
+                                        formatter: '.formatBatchNumber'
+                                    }"
+                                    state="Information"
+                                    visible="{= ${timesheet>checkOutMatrixBatchNumber} > 0 || ${timesheet>checkOutSFSyncBatchNumber} > 0 }" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+                </VBox>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

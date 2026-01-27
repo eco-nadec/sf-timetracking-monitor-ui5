@@ -1,0 +1,94 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.CreateMatrixRequest.CreateMatrixRequest"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:l="sap.ui.layout"
+    xmlns:core="sap.ui.core">
+
+    <Page title="Create Matrix Request">
+        <content>
+            <VBox class="sapUiSmallMargin">
+                <!-- Request Details Panel -->
+                <Panel headerText="Request Details">
+                    <content>
+                        <l:VerticalLayout class="sapUiSmallMargin">
+
+                            <!-- Request Type -->
+                            <Label text="Request Type" required="true" />
+                            <Select selectedKey="{requestModel>/requestType}" class="sapUiSmallMarginBottom">
+                                <core:Item key="SYNC_TIMESHEET" text="Sync Timesheet" />
+                                <core:Item key="SYNC_ASSIGNMENT" text="Sync Work Assignment" />
+                                <core:Item key="FULL_SYNC" text="Full Sync" />
+                            </Select>
+
+                            <!-- Date Range -->
+                            <Label text="Date Range" required="true" class="sapUiSmallMarginTop" />
+                            <HBox class="sapUiSmallMarginBottom">
+                                <DatePicker value="{requestModel>/dateFrom}" placeholder="From Date" />
+                                <Text text="to" class="sapUiTinyMarginBegin sapUiTinyMarginEnd" />
+                                <DatePicker value="{requestModel>/dateTo}" placeholder="To Date" />
+                            </HBox>
+
+                            <!-- Priority -->
+                            <Label text="Priority" class="sapUiSmallMarginTop" />
+                            <Select selectedKey="{requestModel>/priority}" class="sapUiSmallMarginBottom">
+                                <core:Item key="LOW" text="Low" />
+                                <core:Item key="NORMAL" text="Normal" />
+                                <core:Item key="HIGH" text="High" />
+                                <core:Item key="URGENT" text="Urgent" />
+                            </Select>
+
+                            <!-- Notes -->
+                            <Label text="Notes" class="sapUiSmallMarginTop" />
+                            <TextArea
+                                value="{requestModel>/notes}"
+                                rows="4"
+                                placeholder="Add any additional notes or instructions..."
+                                class="sapUiSmallMarginBottom" />
+
+                        </l:VerticalLayout>
+                    </content>
+                </Panel>
+
+                <!-- Preview Panel -->
+                <Panel headerText="Request Preview" expandable="true" expanded="false" class="sapUiSmallMarginTop">
+                    <content>
+                        <VBox class="sapUiSmallMargin">
+                            <HBox class="sapUiTinyMarginBottom">
+                                <Label text="Type:" design="Bold" class="sapUiTinyMarginEnd" width="120px" />
+                                <Text text="{requestModel>/requestType}" />
+                            </HBox>
+
+                            <HBox class="sapUiTinyMarginBottom">
+                                <Label text="Date Range:" design="Bold" class="sapUiTinyMarginEnd" width="120px" />
+                                <Text text="{requestModel>/dateFrom} - {requestModel>/dateTo}" />
+                            </HBox>
+
+                            <HBox class="sapUiTinyMarginBottom">
+                                <Label text="Priority:" design="Bold" class="sapUiTinyMarginEnd" width="120px" />
+                                <ObjectStatus
+                                    text="{requestModel>/priority}"
+                                    state="{= ${requestModel>/priority} === 'URGENT' ? 'Error' : ${requestModel>/priority} === 'HIGH' ? 'Warning' : 'Success'}" />
+                            </HBox>
+
+                            <HBox class="sapUiTinyMarginBottom">
+                                <Label text="Notes:" design="Bold" class="sapUiTinyMarginEnd" width="120px" />
+                                <Text text="{requestModel>/notes}" />
+                            </HBox>
+                        </VBox>
+                    </content>
+                </Panel>
+
+                <!-- Action Buttons -->
+                <OverflowToolbar class="sapUiSmallMarginTop">
+                    <ToolbarSpacer />
+                    <Button text="Cancel" press="onCancel" />
+                    <Button text="Submit Request" press="onSubmit" type="Emphasized" icon="sap-icon://create" />
+                </OverflowToolbar>
+
+            </VBox>
+        </content>
+    </Page>
+
+</mvc:View>

@@ -1,0 +1,126 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.MatrixSyncMonitor.MatrixSyncMonitor"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <Page
+        title="Matrix → SF Sync Monitor"
+        showNavButton="true"
+        navButtonPress="onNavBack">
+
+        <headerContent>
+            <Button
+                icon="sap-icon://refresh"
+                text="Refresh"
+                press="onRefresh" />
+        </headerContent>
+
+        <content>
+            <VBox class="sapUiSmallMargin">
+
+                <!-- Active Syncs Section -->
+                <Panel headerText="Active Syncs" expandable="true" expanded="true">
+                    <List
+                        items="{matrixSync>/activeSyncs}"
+                        noDataText="No active syncs">
+                        <CustomListItem>
+                            <VBox class="sapUiSmallMargin">
+                                <HBox justifyContent="SpaceBetween">
+                                    <Title text="Batch #{matrixSync>batchNumber}" level="H3" />
+                                    <ObjectStatus
+                                        text="{matrixSync>status}"
+                                        state="{
+                                            path: 'matrixSync>status',
+                                            formatter: '.formatStatusState'
+                                        }" />
+                                </HBox>
+
+                                <ProgressIndicator
+                                    percentValue="{matrixSync>progressPercent}"
+                                    displayValue="{matrixSync>eventsProcessed} / {matrixSync>totalEvents} events"
+                                    state="Information"
+                                    class="sapUiSmallMarginTop" />
+
+                                <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginTop">
+                                    <Label text="Succeeded: {matrixSync>eventsSucceeded}" />
+                                    <Label text="Failed: {matrixSync>eventsFailed}" />
+                                </HBox>
+                            </VBox>
+                        </CustomListItem>
+                    </List>
+                </Panel>
+
+                <!-- Sync History Section -->
+                <Panel headerText="Sync History" expandable="true" expanded="true" class="sapUiSmallMarginTop">
+                    <Table
+                        items="{matrixSync>/history}"
+                        growing="true"
+                        growingThreshold="20">
+
+                        <columns>
+                            <Column width="8rem">
+                                <Text text="Batch #" />
+                            </Column>
+                            <Column width="10rem">
+                                <Text text="Status" />
+                            </Column>
+                            <Column width="8rem">
+                                <Text text="Total Events" />
+                            </Column>
+                            <Column width="8rem">
+                                <Text text="Succeeded" />
+                            </Column>
+                            <Column width="8rem">
+                                <Text text="Failed" />
+                            </Column>
+                            <Column width="12rem">
+                                <Text text="Started At" />
+                            </Column>
+                            <Column width="12rem">
+                                <Text text="Actions" />
+                            </Column>
+                        </columns>
+
+                        <items>
+                            <ColumnListItem>
+                                <cells>
+                                    <Text text="{matrixSync>batchNumber}" />
+                                    <ObjectStatus
+                                        text="{matrixSync>status}"
+                                        state="{
+                                            path: 'matrixSync>status',
+                                            formatter: '.formatStatusState'
+                                        }" />
+                                    <Text text="{matrixSync>totalEvents}" />
+                                    <Text text="{matrixSync>eventsSucceeded}" />
+                                    <Text text="{matrixSync>eventsFailed}" />
+                                    <Text text="{
+                                        path: 'matrixSync>startedAt',
+                                        formatter: '.formatDateTime'
+                                    }" />
+                                    <HBox>
+                                        <Button
+                                            text="Details"
+                                            press="onViewDetails"
+                                            icon="sap-icon://detail-view" />
+                                        <Button
+                                            text="Resume"
+                                            press="onResume"
+                                            icon="sap-icon://restart"
+                                            visible="{
+                                                path: 'matrixSync>status',
+                                                formatter: '.isResumable'
+                                            }" />
+                                    </HBox>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

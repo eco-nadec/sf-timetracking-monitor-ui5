@@ -1,0 +1,84 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.Login.Login"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout">
+
+    <Page showHeader="false" backgroundDesign="Solid" class="sapUiContentPadding">
+        <content>
+            <FlexBox
+                direction="Column"
+                justifyContent="Center"
+                alignItems="Center"
+                height="100%"
+                class="sapUiLargeMargin">
+
+                <!-- Logo and Title -->
+                <VBox alignItems="Center" class="sapUiMediumMarginBottom">
+                    <core:Icon
+                        src="sap-icon://time-account"
+                        size="4rem"
+                        color="#0a6ed1"
+                        class="sapUiSmallMarginBottom" />
+                    <Title text="TimeTracking Monitor" level="H1" class="sapUiSmallMarginBottom" />
+                    <Text text="Sync timesheets and work assignments with conflict resolution" class="sapUiTinyMarginBottom" />
+                </VBox>
+
+                <!-- Login Card -->
+                <f:Card width="400px" class="sapUiMediumMargin">
+                    <f:content>
+                        <VBox class="sapUiSmallMargin">
+                            <Title text="Sign In" level="H3" class="sapUiSmallMarginBottom" />
+                            <Text text="Enter your credentials" class="sapUiSmallMarginBottom" />
+
+                            <Label text="Email" required="true" class="sapUiTinyMarginBottom" />
+                            <Input
+                                id="emailInput"
+                                type="Email"
+                                placeholder="Enter your email"
+                                value="{login>/email}"
+                                width="100%"
+                                submit="onLogin"
+                                class="sapUiSmallMarginBottom" />
+
+                            <Label text="Password" required="true" class="sapUiTinyMarginBottom" />
+                            <Input
+                                id="passwordInput"
+                                type="Password"
+                                placeholder="Enter your password"
+                                value="{login>/password}"
+                                width="100%"
+                                submit="onLogin"
+                                class="sapUiMediumMarginBottom" />
+
+                            <Button
+                                text="Sign In"
+                                type="Emphasized"
+                                width="100%"
+                                press="onLogin"
+                                class="sapUiSmallMarginBottom" />
+
+                            <MessageStrip
+                                id="errorStrip"
+                                text="{login>/errorMessage}"
+                                type="Error"
+                                showIcon="true"
+                                visible="{= !!${login>/errorMessage}}"
+                                class="sapUiSmallMarginTop" />
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <!-- Demo Credentials -->
+                <VBox alignItems="Center" class="sapUiMediumMarginTop">
+                    <Text text="Demo Credentials:" class="sapUiTinyMarginBottom" />
+                    <Text text="admin@nadec.com / 123" />
+                    <Text text="manager@nadec.com / 123" />
+                    <Text text="employee@nadec.com / 123" />
+                </VBox>
+            </FlexBox>
+        </content>
+    </Page>
+</mvc:View>

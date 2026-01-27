@@ -1,0 +1,138 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f">
+
+    <Dialog
+        id="detailsDialog"
+        title="Time Tracking Details"
+        contentWidth="800px"
+        contentHeight="600px"
+        resizable="true">
+        <content>
+            <VBox class="sapUiSmallMargin">
+                <!-- Summary Section -->
+                <f:Card class="sapUiSmallMarginBottom">
+                    <f:content>
+                        <VBox class="sapUiSmallMargin">
+                            <Title text="Summary" level="H4" />
+                            <HBox class="sapUiTinyMarginTop">
+                                <VBox class="sapUiSmallMarginEnd" width="33%">
+                                    <Label text="Employee:" />
+                                    <Text text="{timesheet>/selectedRecord/employeeName}" class="sapUiTinyMarginTop" />
+                                    <Text text="ID: {timesheet>/selectedRecord/employeeId}" class="sapUiTinyMarginTop" />
+                                </VBox>
+                                <VBox class="sapUiSmallMarginEnd" width="33%">
+                                    <Label text="Date:" />
+                                    <Text text="{
+                                        path: 'timesheet>/selectedRecord/eventDate',
+                                        formatter: '.formatDate'
+                                    }" class="sapUiTinyMarginTop" />
+                                </VBox>
+                                <VBox width="33%">
+                                    <Label text="Total Hours:" />
+                                    <Text text="{
+                                        path: 'timesheet>/selectedRecord/totalHoursWorked',
+                                        formatter: '.formatHours'
+                                    } hrs" class="sapUiTinyMarginTop" />
+                                </VBox>
+                            </HBox>
+                            <HBox class="sapUiSmallMarginTop">
+                                <VBox class="sapUiSmallMarginEnd" width="50%">
+                                    <Label text="Pairing Status:" />
+                                    <ObjectStatus
+                                        text="{
+                                            path: 'timesheet>/selectedRecord/isPaired',
+                                            formatter: '.getPairingText'
+                                        }"
+                                        state="{
+                                            path: 'timesheet>/selectedRecord/isPaired',
+                                            formatter: '.getPairingState'
+                                        }"
+                                        class="sapUiTinyMarginTop" />
+                                </VBox>
+                                <VBox width="50%">
+                                    <Label text="Validation:" />
+                                    <ObjectStatus
+                                        text="{
+                                            path: 'timesheet>/selectedRecord/hasConflicts',
+                                            formatter: '.getConflictText'
+                                        }"
+                                        state="{
+                                            path: 'timesheet>/selectedRecord/hasConflicts',
+                                            formatter: '.getConflictState'
+                                        }"
+                                        class="sapUiTinyMarginTop" />
+                                </VBox>
+                            </HBox>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <!-- SF Time Events Section -->
+                <Title text="SF Time Events" level="H4" class="sapUiSmallMarginTop" />
+                <Table
+                    items="{timesheet>/selectedEvents}"
+                    noDataText="No SF time events found"
+                    class="sapUiTinyMarginTop">
+                    <columns>
+                        <Column width="12rem">
+                            <Text text="Event Type" />
+                        </Column>
+                        <Column width="12rem">
+                            <Text text="Timestamp" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Status" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Source" />
+                        </Column>
+                        <Column>
+                            <Text text="Comments" />
+                        </Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <HBox alignItems="Center">
+                                    <core:Icon
+                                        src="{
+                                            path: 'timesheet>timeEventTypeCode',
+                                            formatter: '.getEventTypeIcon'
+                                        }"
+                                        size="1.5rem"
+                                        class="sapUiTinyMarginEnd" />
+                                    <Text text="{
+                                        path: 'timesheet>timeEventTypeCode',
+                                        formatter: '.getEventTypeText'
+                                    }" />
+                                </HBox>
+                                <VBox>
+                                    <Text text="{
+                                        path: 'timesheet>timestampUTC',
+                                        formatter: '.formatTime'
+                                    }" />
+                                    <Text text="TZ: {timesheet>timeZoneOffset}" class="sapUiTinyMarginTop" />
+                                </VBox>
+                                <ObjectStatus
+                                    text="{timesheet>approvalStatusCode}"
+                                    state="{
+                                        path: 'timesheet>approvalStatusCode',
+                                        formatter: '.getStatusState'
+                                    }" />
+                                <Text text="{timesheet>creationSourceCode}" />
+                                <Text text="{timesheet>comments}" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </content>
+        <buttons>
+            <Button
+                text="Close"
+                press="onCloseDetailsDialog" />
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>

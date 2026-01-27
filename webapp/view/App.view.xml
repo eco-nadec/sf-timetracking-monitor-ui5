@@ -1,0 +1,119 @@
+<mvc:View
+    controllerName="timeTracking.monitor.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:tnt="sap.tnt"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <App>
+        <tnt:ToolPage id="toolPage">
+            <!-- Header - Survey Solution Style -->
+            <tnt:header>
+                <OverflowToolbar>
+                    <Button
+                        id="menuButton"
+                        icon="sap-icon://menu2"
+                        type="Transparent"
+                        press="onMenuButtonPress"
+                        class="menuButton"
+                        visible="{app>/isLoggedIn}" />
+                    <Link
+                        text="TimeTracking Monitor"
+                        press="onTitlePress"
+                        class="appTitle" />
+                    <ToolbarSpacer />
+                    <Avatar
+                        id="profileAvatar"
+                        displaySize="XS"
+                        press="onProfilePress"
+                        tooltip="{app>/currentUser/name}"
+                        initials="{app>/currentUser/initials}"
+                        backgroundColor="Accent6"
+                        visible="{app>/isLoggedIn}" />
+                    <Button
+                        icon="sap-icon://log"
+                        type="Transparent"
+                        press="onLogout"
+                        tooltip="Logout"
+                        visible="{app>/isLoggedIn}" />
+                </OverflowToolbar>
+            </tnt:header>
+
+            <!-- Side Navigation -->
+            <tnt:sideContent>
+                <tnt:SideNavigation id="sideNavigation" expanded="{app>/sideExpanded}" visible="{app>/isLoggedIn}">
+                    <tnt:NavigationList id="navigationList">
+                        <!-- Home -->
+                        <tnt:NavigationListItem
+                            text="Home"
+                            icon="sap-icon://home"
+                            key="Home"
+                            select="onNavItemSelect" />
+
+                        <!-- Section 1: Operations -->
+                        <tnt:NavigationListItem
+                            text="OPERATIONS"
+                            enabled="false"
+                            class="sapUiTinyMarginTop" />
+                        <tnt:NavigationListItem
+                            text="Timesheet List"
+                            icon="sap-icon://time-account"
+                            key="TimeSheet"
+                            select="onNavItemSelect" />
+                        <tnt:NavigationListItem
+                            text="Work Assignment"
+                            icon="sap-icon://work-history"
+                            key="WorkAssignment"
+                            select="onNavItemSelect" />
+
+                        <!-- Section 2: SuccessFactors Admin -->
+                        <tnt:NavigationListItem
+                            text="SUCCESSFACTORS ADMIN"
+                            enabled="false"
+                            class="sapUiSmallMarginTop" />
+                        <tnt:NavigationListItem
+                            text="Monitor SF Sync"
+                            icon="sap-icon://synchronize"
+                            key="SyncMonitor"
+                            select="onNavItemSelect" />
+                        <tnt:NavigationListItem
+                            text="Delete Timesheet"
+                            icon="sap-icon://delete"
+                            key="DeleteTimesheet"
+                            select="onNavItemSelect" />
+
+                        <!-- Section 3: Matrix Admin -->
+                        <tnt:NavigationListItem
+                            text="MATRIX ADMIN"
+                            enabled="false"
+                            class="sapUiSmallMarginTop" />
+                        <tnt:NavigationListItem
+                            text="Monitor Matrix Sync"
+                            icon="sap-icon://monitor-payments"
+                            key="MatrixSyncMonitor"
+                            select="onNavItemSelect" />
+                        <tnt:NavigationListItem
+                            text="Create Matrix Request"
+                            icon="sap-icon://create-form"
+                            key="CreateMatrixRequest"
+                            select="onNavItemSelect" />
+
+                        <!-- Logout -->
+                        <tnt:NavigationListItem
+                            text="Logout"
+                            icon="sap-icon://log"
+                            key="Logout"
+                            select="onLogout"
+                            class="sapUiSmallMarginTop" />
+                    </tnt:NavigationList>
+                </tnt:SideNavigation>
+            </tnt:sideContent>
+
+            <!-- Main Content -->
+            <tnt:mainContents>
+                <NavContainer id="appContent" />
+            </tnt:mainContents>
+        </tnt:ToolPage>
+    </App>
+</mvc:View>

@@ -1,0 +1,110 @@
+/* SF TimeTracking Monitor - Section-based Navigation Styling */
+/* Following SAP Fiori Design Guidelines */
+
+/* Section Headers in Navigation */
+.sapTntNavigationListItem.sapTntNavLIGroupHeader {
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: #6a6d70;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-top: 1rem;
+  padding-bottom: 0.5rem;
+  pointer-events: none;
+}
+
+/* Navigation Item Styling */
+.sapTntNavigationListItem {
+  transition: background-color 0.2s ease;
+}
+
+.sapTntNavigationListItem:not(.sapTntNavLIGroupHeader):hover {
+  background-color: #f7f7f7;
+}
+
+.sapTntNavigationListItem.sapTntNavLIItemSelected {
+  background-color: #e8f2fa;
+  border-left: 3px solid #0a6ed1;
+}
+
+/* Card Styling for Statistics */
+.statisticsCard {
+  background: #ffffff;
+  border: 1px solid #d9d9d9;
+  border-radius: 0.25rem;
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.2s ease;
+}
+
+.statisticsCard:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Panel Headers */
+.panelHeader {
+  background-color: #f7f7f7;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #d9d9d9;
+}
+
+/* Status Colors (SAP Fiori Semantic Colors) */
+.statusSuccess {
+  color: #0f7932;
+}
+
+.statusError {
+  color: #bb0000;
+}
+
+.statusWarning {
+  color: #e9730c;
+}
+
+.statusInfo {
+  color: #0a6ed1;
+}
+
+/* Section Spacing */
+.sectionSpacer {
+  height: 1rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .sapTntNavigationListItem.sapTntNavLIGroupHeader {
+    font-size: 0.7rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.25rem;
+  }
+}
+
+/* Loading state for tables */
+.tableLoading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Emphasized action buttons */
+.sapMBtn.sapMBtnEmphasized {
+  background-color: #0a6ed1;
+  border-color: #0a6ed1;
+}
+
+.sapMBtn.sapMBtnEmphasized:hover {
+  background-color: #085cad;
+  border-color: #085cad;
+}
+
+/* Reject type buttons (for delete operations) */
+.sapMBtn.sapMBtnReject {
+  background-color: #bb0000;
+  border-color: #bb0000;
+  color: #ffffff;
+}
+
+.sapMBtn.sapMBtnReject:hover {
+  background-color: #a00000;
+  border-color: #a00000;
+}

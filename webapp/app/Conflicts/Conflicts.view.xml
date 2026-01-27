@@ -1,0 +1,37 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.Conflicts.Conflicts"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page
+        title="Resolve Conflicts"
+        showNavButton="true"
+        navButtonPress="onNavBack"
+        backgroundDesign="Solid">
+
+        <headerContent>
+            <Button
+                text="Detect Conflicts"
+                icon="sap-icon://search"
+                type="Transparent"
+                press="onDetectConflicts"
+                visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
+        </headerContent>
+
+        <content>
+            <IllustratedMessage
+                illustrationType="sapIllus-SuccessCheckMark"
+                title="No Conflicts"
+                description="No conflicts detected. Run conflict detection after syncing timesheets and work assignments."
+                class="sapUiMediumMargin">
+                <additionalContent>
+                    <Button
+                        text="Detect Conflicts"
+                        type="Emphasized"
+                        press="onDetectConflicts"
+                        visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
+                </additionalContent>
+            </IllustratedMessage>
+        </content>
+    </Page>
+</mvc:View>

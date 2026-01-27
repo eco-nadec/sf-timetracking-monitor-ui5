@@ -1,0 +1,711 @@
+/* =============================================================================
+   SF TimeTracking Monitor - Survey Solution Design System
+   Based on ECO-RE Inspired Home Page Design
+   ============================================================================= */
+
+/* =============================================================================
+   HOME PAGE - SURVEY SOLUTION STYLE
+   ============================================================================= */
+
+/* Home Page Background */
+.homePage.sapMPage {
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%) !important;
+}
+
+.homePage .sapMPageBgSolid {
+  background: transparent !important;
+}
+
+/* Home Page Content Container */
+.homePageContent {
+  max-width: 1400px !important;
+  margin: 0 auto !important;
+  padding: 1.5rem !important;
+}
+
+/* Home Page Panels - Section Cards */
+.homePanel {
+  background: #ffffff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  margin-bottom: 1.5rem !important;
+  overflow: hidden !important;
+  transition: all 0.3s ease !important;
+}
+
+.homePanel:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.homePanel > .sapMPanelHdr {
+  background: linear-gradient(135deg, rgba(8, 84, 160, 0.06) 0%, rgba(8, 84, 160, 0.02) 100%) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+  padding: 1rem 1.5rem !important;
+  font-size: 1.125rem !important;
+  font-weight: 600 !important;
+  color: #354a5f !important;
+}
+
+.homePanel > .sapMPanelContent {
+  padding: 1.25rem !important;
+  background: transparent !important;
+}
+
+/* Home Page Tiles Container */
+.homeTilesContainer {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 1rem !important;
+}
+
+/* Home Page Tile - Enhanced Design (WHITE BACKGROUND) */
+.homeTile {
+  min-width: 180px !important;
+  width: 200px !important;
+  height: 160px !important;
+  border-radius: 12px !important;
+  border: 2px solid transparent !important;
+  background: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  transition: all 0.3s ease !important;
+  overflow: hidden !important;
+  position: relative !important;
+  cursor: pointer !important;
+}
+
+.homeTile:hover {
+  transform: translateY(-6px) !important;
+  box-shadow: 0 12px 28px rgba(8, 84, 160, 0.2) !important;
+  border-color: #0854a0 !important;
+}
+
+.homeTile:active {
+  transform: translateY(-2px) !important;
+}
+
+/* Remove colored backgrounds from GenericTile */
+.homeTile .sapMGT {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Tile Header Styling */
+.homeTile .sapMGTHdrContent {
+  font-size: 0.9375rem !important;
+  font-weight: 600 !important;
+  color: #1a1a2e !important;
+  line-height: 1.3 !important;
+}
+
+.homeTile .sapMGTHdrTxt {
+  font-size: 0.75rem !important;
+  color: #6c757d !important;
+  margin-top: 0.25rem !important;
+}
+
+/* Tile Icon Styling - Circular Background */
+.homeTile .sapMGTOneByOne .sapMGTContentShort {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.homeTile .sapMImageContent {
+  background: linear-gradient(135deg, #e8f4fd 0%, #d0e8f9 100%) !important;
+  border-radius: 50% !important;
+  width: 64px !important;
+  height: 64px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.3s ease !important;
+}
+
+.homeTile:hover .sapMImageContent {
+  background: linear-gradient(135deg, #0854a0 0%, #0a6ed1 100%) !important;
+  transform: scale(1.1) !important;
+}
+
+.homeTile .sapMImageContent .sapUiIcon {
+  font-size: 1.75rem !important;
+  color: #0854a0 !important;
+  transition: color 0.3s ease !important;
+}
+
+.homeTile:hover .sapMImageContent .sapUiIcon {
+  color: #ffffff !important;
+}
+
+/* =============================================================================
+   TILE COLOR VARIANTS - Only Icon Backgrounds Change
+   ============================================================================= */
+
+/* Blue Tiles - Default */
+.homeTileBlue .sapMImageContent {
+  background: linear-gradient(135deg, #e8f4fd 0%, #d0e8f9 100%) !important;
+}
+
+.homeTileBlue:hover .sapMImageContent {
+  background: linear-gradient(135deg, #0854a0 0%, #0a6ed1 100%) !important;
+}
+
+/* Green Tiles */
+.homeTileGreen .sapMImageContent {
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%) !important;
+}
+
+.homeTileGreen .sapMImageContent .sapUiIcon {
+  color: #0f7932 !important;
+}
+
+.homeTileGreen:hover .sapMImageContent {
+  background: linear-gradient(135deg, #0f7932 0%, #2e7d32 100%) !important;
+}
+
+.homeTileGreen:hover .sapMImageContent .sapUiIcon {
+  color: #ffffff !important;
+}
+
+/* Orange Tiles */
+.homeTileOrange .sapMImageContent {
+  background: linear-gradient(135deg, #fff4e6 0%, #ffe5cc 100%) !important;
+}
+
+.homeTileOrange .sapMImageContent .sapUiIcon {
+  color: #e9730c !important;
+}
+
+.homeTileOrange:hover .sapMImageContent {
+  background: linear-gradient(135deg, #e9730c 0%, #f57c00 100%) !important;
+}
+
+.homeTileOrange:hover .sapMImageContent .sapUiIcon {
+  color: #ffffff !important;
+}
+
+/* Purple Tiles */
+.homeTilePurple .sapMImageContent {
+  background: linear-gradient(135deg, #f3e8ff 0%, #e2d0ff 100%) !important;
+}
+
+.homeTilePurple .sapMImageContent .sapUiIcon {
+  color: #7b2cbf !important;
+}
+
+.homeTilePurple:hover .sapMImageContent {
+  background: linear-gradient(135deg, #7b2cbf 0%, #9d4edd 100%) !important;
+}
+
+.homeTilePurple:hover .sapMImageContent .sapUiIcon {
+  color: #ffffff !important;
+}
+
+/* =============================================================================
+   SYNC PROGRESS PANEL
+   ============================================================================= */
+
+.syncProgressPanel {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-left: 4px solid #0854a0 !important;
+}
+
+.syncProgressPanel > .sapMPanelHdr {
+  background: linear-gradient(135deg, rgba(8, 84, 160, 0.08) 0%, rgba(8, 84, 160, 0.03) 100%) !important;
+}
+
+/* =============================================================================
+   RESPONSIVE HOME PAGE
+   ============================================================================= */
+
+@media (max-width: 1200px) {
+  .homeTile {
+    width: calc(33.333% - 1rem) !important;
+    min-width: 160px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .homeTile {
+    width: calc(50% - 0.5rem) !important;
+  }
+
+  .homePageContent {
+    padding: 1rem !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .homeTile {
+    width: 100% !important;
+  }
+
+  .homePageContent {
+    padding: 1rem !important;
+  }
+}
+
+/* =============================================================================
+   NAVIGATION SECTION STYLING
+   ============================================================================= */
+
+.sapTntNavigationListItem.sapTntNavLIGroupHeader {
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: #6a6d70;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-top: 1rem;
+  padding-bottom: 0.5rem;
+  pointer-events: none;
+}
+
+.sapTntNavigationListItem {
+  transition: background-color 0.2s ease;
+}
+
+.sapTntNavigationListItem:not(.sapTntNavLIGroupHeader):hover {
+  background-color: #f7f7f7;
+}
+
+.sapTntNavigationListItem.sapTntNavLIItemSelected {
+  background-color: #e8f2fa;
+  border-left: 3px solid #0a6ed1;
+}
+
+/* =============================================================================
+   SAP FIORI SEMANTIC COLORS
+   ============================================================================= */
+
+.statusSuccess {
+  color: #0f7932;
+}
+
+.statusError {
+  color: #bb0000;
+}
+
+.statusWarning {
+  color: #e9730c;
+}
+
+.statusInfo {
+  color: #0a6ed1;
+}
+
+.bgSuccess {
+  background-color: #e8f5e9;
+}
+
+.bgError {
+  background-color: #ffebee;
+}
+
+.bgWarning {
+  background-color: #fff4e6;
+}
+
+.bgInfo {
+  background-color: #e8f4fd;
+}
+
+/* =============================================================================
+   BUTTONS & ACTIONS
+   ============================================================================= */
+
+.sapMBtn.sapMBtnEmphasized {
+  background-color: #0a6ed1;
+  border-color: #0a6ed1;
+}
+
+.sapMBtn.sapMBtnEmphasized:hover {
+  background-color: #085cad;
+  border-color: #085cad;
+}
+
+.sapMBtn.sapMBtnReject {
+  background-color: #bb0000;
+  border-color: #bb0000;
+  color: #ffffff;
+}
+
+.sapMBtn.sapMBtnReject:hover {
+  background-color: #a00000;
+  border-color: #a00000;
+}
+
+.sapMBtn.sapMBtnAccept {
+  background-color: #0f7932;
+  border-color: #0f7932;
+  color: #ffffff;
+}
+
+.sapMBtn.sapMBtnAccept:hover {
+  background-color: #0d6628;
+  border-color: #0d6628;
+}
+
+/* =============================================================================
+   LOADING STATES & ANIMATIONS
+   ============================================================================= */
+
+.tableLoading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.homePanel {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* =============================================================================
+   MISC UTILITIES
+   ============================================================================= */
+
+.sectionSpacer {
+  height: 1rem;
+}
+
+.textCenter {
+  text-align: center;
+}
+
+.textBold {
+  font-weight: 600;
+}
+
+.textMuted {
+  color: #6c757d;
+}
+
+/* =============================================================================
+   GLOBAL APP HEADER - SURVEY SOLUTION DARK GRADIENT STYLE
+   ============================================================================= */
+
+/* ToolPage Header - Dark Gradient */
+.sapTntToolPageHeader {
+  background: linear-gradient(135deg, #1a3a5c 0%, #0d2137 100%) !important;
+  box-shadow: 0 4px 20px rgba(13, 33, 55, 0.35) !important;
+  min-height: 72px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.sapTntToolPageHeader .sapMOTB {
+  background: transparent !important;
+  padding: 1rem 1.5rem !important;
+  min-height: 72px !important;
+}
+
+.sapTntToolPageHeader .sapMOTB .sapMOTBContent {
+  padding: 0 !important;
+}
+
+/* Menu Button in Header */
+.menuButton {
+  margin-right: 1rem;
+}
+
+/* App Title Link in Header */
+.appTitle {
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  color: #32363a !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.appTitle:hover {
+  color: #0854a0 !important;
+  text-decoration: none !important;
+  background-color: transparent !important;
+}
+
+.appTitle:active,
+.appTitle:focus {
+  color: #0854a0 !important;
+  text-decoration: none !important;
+  outline: none !important;
+  background-color: transparent !important;
+}
+
+.appTitle .sapMLnk {
+  background-color: transparent !important;
+}
+
+.sapMLink.appTitle {
+  background-color: transparent !important;
+}
+
+/* App Title in Dark Header - White Color */
+.sapTntToolPageHeader .appTitle {
+  color: #ffffff !important;
+  font-size: 1.25rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  text-shadow: none !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+}
+
+.sapTntToolPageHeader .appTitle:hover {
+  color: #ffffff !important;
+}
+
+/* Menu Button in Header */
+.sapTntToolPageHeader .sapMBtn {
+  color: #ffffff !important;
+}
+
+.sapTntToolPageHeader .sapMBtnIcon {
+  color: #ffffff !important;
+}
+
+.sapTntToolPageHeader .sapMBtnTransparent:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Avatar in Header */
+.sapTntToolPageHeader .sapMAvatar {
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+.sapTntToolPageHeader .sapMAvatar:hover {
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* =============================================================================
+   TIMESHEET PAGE - SURVEY SOLUTION STYLE
+   ============================================================================= */
+
+/* TimeSheet Page Background */
+.timesheetPageBackground.sapMPage {
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%) !important;
+}
+
+.timesheetPageBackground .sapMPageBgSolid {
+  background: transparent !important;
+}
+
+/* Page Title Header */
+.timesheetPageHeader {
+  background: linear-gradient(180deg, #e8ecf1 0%, #dfe4eb 100%) !important;
+  padding: 0.75rem 1.5rem !important;
+  margin: -1.5rem -1.5rem 1.25rem -1.5rem !important;
+  border-bottom: 1px solid #c4cdd8 !important;
+  width: calc(100% + 3rem) !important;
+}
+
+.timesheetPageHeader .timesheetPageTitle,
+.timesheetPageTitle.sapMTitle {
+  color: #1e293b !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.timesheetBackIcon {
+  cursor: pointer !important;
+  margin-right: 0.75rem !important;
+  font-size: 1.125rem !important;
+}
+
+.timesheetBackIcon:hover {
+  opacity: 0.7 !important;
+}
+
+/* Content Container */
+.timesheetPageContent {
+  padding: 1.5rem !important;
+  max-width: 1600px !important;
+  margin: 0 auto !important;
+}
+
+/* Filter Input Styling */
+.timesheetPageContent .sapMInputBase .sapMInputBaseContentWrapper {
+  border: 1px solid #d1d5db !important;
+  border-radius: 6px !important;
+  background: #f8fafc !important;
+  height: 2.5rem !important;
+}
+
+.timesheetPageContent .sapMInputBase .sapMInputBaseInner {
+  background: transparent !important;
+  border: none !important;
+  height: 2.5rem !important;
+  min-height: 2.5rem !important;
+  line-height: 2.5rem !important;
+  font-size: 0.875rem !important;
+}
+
+.timesheetPageContent .sapMInputBase:focus-within .sapMInputBaseContentWrapper {
+  border-color: #0854a0 !important;
+  box-shadow: 0 0 0 2px rgba(8, 84, 160, 0.15) !important;
+}
+
+/* Select Styling */
+.timesheetPageContent .sapMSlt {
+  border: 1px solid #d1d5db !important;
+  border-radius: 6px !important;
+  background: #f8fafc !important;
+  height: 2.5rem !important;
+  min-height: 2.5rem !important;
+}
+
+.timesheetPageContent .sapMSltLabel,
+.timesheetPageContent .sapMSltArrow {
+  background: transparent !important;
+  border: none !important;
+  height: 100% !important;
+  line-height: 2.5rem !important;
+  font-size: 0.875rem !important;
+}
+
+.timesheetPageContent .sapMSlt:focus-within {
+  border-color: #0854a0 !important;
+  box-shadow: 0 0 0 2px rgba(8, 84, 160, 0.15) !important;
+}
+
+/* DatePicker Styling */
+.timesheetPageContent .sapMDatePicker .sapMInputBaseContentWrapper {
+  border: 1px solid #d1d5db !important;
+  border-radius: 6px !important;
+  background: #f8fafc !important;
+  height: 2.5rem !important;
+}
+
+.timesheetPageContent .sapMDatePicker .sapMInputBaseInner {
+  background: transparent !important;
+  border: none !important;
+  height: 2.5rem !important;
+  line-height: 2.5rem !important;
+  font-size: 0.875rem !important;
+}
+
+.timesheetPageContent .sapMDatePicker:focus-within .sapMInputBaseContentWrapper {
+  border-color: #0854a0 !important;
+  box-shadow: 0 0 0 2px rgba(8, 84, 160, 0.1) !important;
+}
+
+/* Label Styling */
+.timesheetPageContent .sapMLabel[design="Bold"] {
+  color: #475569 !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* Summary Bar */
+.timesheetSummaryBar {
+  padding: 0.5rem 0 !important;
+  margin-bottom: 0.75rem !important;
+}
+
+.timesheetResultsText {
+  color: #374151 !important;
+  font-weight: 600 !important;
+  font-size: 0.9375rem !important;
+}
+
+/* Paging Controls */
+.timesheetPagingControls {
+  gap: 0.5rem !important;
+}
+
+.timesheetPagingBtn {
+  min-width: 36px !important;
+}
+
+.timesheetPagingBtn .sapMBtnInner {
+  background: #f5f7fa !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 6px !important;
+  min-width: 36px !important;
+  height: 32px !important;
+}
+
+.timesheetPagingBtn .sapMBtnIcon {
+  color: #374151 !important;
+  font-size: 0.875rem !important;
+}
+
+.timesheetPagingBtn:hover .sapMBtnInner {
+  background: #e5e7eb !important;
+}
+
+.timesheetPagingBtn[aria-disabled="true"] .sapMBtnInner {
+  opacity: 0.5 !important;
+}
+
+.timesheetPageInfo {
+  color: #374151 !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  padding: 0 0.5rem !important;
+}
+
+.timesheetPageSizeSelect {
+  min-width: 120px !important;
+}
+
+.timesheetPageSizeSelect .sapMSltLabel {
+  background: #f5f7fa !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 6px !important;
+  font-size: 0.8125rem !important;
+}
+
+/* Table Card */
+.timesheetTableCard {
+  background: #ffffff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  overflow: hidden !important;
+}
+
+/* Table Styling */
+.timesheetTableCard .sapMTable {
+  background: transparent !important;
+}
+
+.timesheetTableCard .sapMListTblHeaderCell {
+  background: linear-gradient(135deg, rgba(8, 84, 160, 0.06) 0%, rgba(8, 84, 160, 0.02) 100%) !important;
+  border-bottom: 2px solid #0854a0 !important;
+  color: #1e293b !important;
+  font-weight: 600 !important;
+  font-size: 0.8125rem !important;
+  padding: 0.875rem 0.75rem !important;
+}
+
+.timesheetTableCard .sapMListTbl tbody tr {
+  border-bottom: 1px solid #e2e8f0 !important;
+  transition: background-color 0.15s ease !important;
+}
+
+.timesheetTableCard .sapMListTbl tbody tr:hover {
+  background: rgba(8, 84, 160, 0.02) !important;
+}
+
+.timesheetTableCard .sapMListTblCell {
+  padding: 0.75rem 0.75rem !important;
+  vertical-align: middle !important;
+}
+
+/* =============================================================================
+   END OF STYLES
+   ============================================================================= */

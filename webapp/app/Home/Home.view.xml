@@ -1,0 +1,217 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.Home.Home"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:l="sap.ui.layout"
+    displayBlock="true"
+    height="100%">
+
+    <Page
+        id="homePageMain"
+        class="homePage"
+        showHeader="false">
+        <content>
+            <ScrollContainer
+                id="homeScrollContainer"
+                width="100%"
+                height="100%"
+                vertical="true">
+
+                <VBox id="homePageContentBox" class="homePageContent">
+
+                    <!-- Section 1: Operations -->
+                    <Panel
+                        id="operationsPanelHome"
+                        headerText="Operations"
+                        class="homePanel">
+                        <FlexBox
+                            id="operationsTilesContainer"
+                            class="homeTilesContainer"
+                            alignItems="Start"
+                            wrap="Wrap">
+
+                            <GenericTile
+                                id="timesheetTile"
+                                class="homeTile homeTileBlue"
+                                header="Timesheet List"
+                                subheader="View employee time records"
+                                press="onTimeSheetPress">
+                                <TileContent id="timesheetTileContent">
+                                    <ImageContent id="timesheetIcon" src="sap-icon://time-account" />
+                                </TileContent>
+                            </GenericTile>
+
+                            <GenericTile
+                                id="workAssignmentTile"
+                                class="homeTile homeTileGreen"
+                                header="Work Assignment"
+                                subheader="{home>/statistics/activeWorkAssignments} Active"
+                                press="onWorkAssignmentPress">
+                                <TileContent id="workAssignmentTileContent">
+                                    <ImageContent id="workAssignmentIcon" src="sap-icon://work-history" />
+                                </TileContent>
+                            </GenericTile>
+
+                        </FlexBox>
+                    </Panel>
+
+                    <!-- Section 2: SuccessFactors Admin -->
+                    <Panel
+                        id="sfAdminPanelHome"
+                        headerText="SuccessFactors Admin"
+                        class="homePanel"
+                        visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}">
+                        <FlexBox
+                            id="sfAdminTilesContainer"
+                            class="homeTilesContainer"
+                            alignItems="Start"
+                            wrap="Wrap">
+
+                            <GenericTile
+                                id="monitorSFSyncTile"
+                                class="homeTile homeTileBlue"
+                                header="Monitor SF Sync"
+                                subheader="Track sync progress"
+                                press="onViewSyncMonitor">
+                                <TileContent id="monitorSFSyncTileContent">
+                                    <ImageContent id="monitorSFSyncIcon" src="sap-icon://synchronize" />
+                                </TileContent>
+                            </GenericTile>
+
+                            <GenericTile
+                                id="sfTimeEventsSyncTile"
+                                class="homeTile homeTileGreen"
+                                header="SF Time Events Sync"
+                                subheader="Initiate new sync"
+                                press="onOpenSyncDialog">
+                                <TileContent id="sfTimeEventsSyncTileContent">
+                                    <ImageContent id="sfTimeEventsSyncIcon" src="sap-icon://time-entry-request" />
+                                </TileContent>
+                            </GenericTile>
+
+                            <GenericTile
+                                id="deleteTimesheetTile"
+                                class="homeTile homeTileOrange"
+                                header="Delete Timesheet"
+                                subheader="Remove timesheet records"
+                                press="onDeleteTimesheetPress"
+                                visible="{= ${app>/roles}.indexOf('ADMIN') >= 0}">
+                                <TileContent id="deleteTimesheetTileContent">
+                                    <ImageContent id="deleteTimesheetIcon" src="sap-icon://delete" />
+                                </TileContent>
+                            </GenericTile>
+
+                        </FlexBox>
+                    </Panel>
+
+                    <!-- Section 3: Matrix Admin -->
+                    <Panel
+                        id="matrixAdminPanelHome"
+                        headerText="Matrix Admin"
+                        class="homePanel"
+                        visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}">
+                        <FlexBox
+                            id="matrixAdminTilesContainer"
+                            class="homeTilesContainer"
+                            alignItems="Start"
+                            wrap="Wrap">
+
+                            <GenericTile
+                                id="monitorMatrixSyncTile"
+                                class="homeTile homeTilePurple"
+                                header="Monitor Matrix Sync"
+                                subheader="Matrix → SuccessFactors"
+                                press="onMatrixSyncPress">
+                                <TileContent id="monitorMatrixSyncTileContent">
+                                    <ImageContent id="monitorMatrixSyncIcon" src="sap-icon://monitor-payments" />
+                                </TileContent>
+                            </GenericTile>
+
+                            <GenericTile
+                                id="createMatrixRequestTile"
+                                class="homeTile homeTileOrange"
+                                header="Create Matrix Request"
+                                subheader="Submit new sync request"
+                                press="onCreateMatrixRequestPress">
+                                <TileContent id="createMatrixRequestTileContent">
+                                    <ImageContent id="createMatrixRequestIcon" src="sap-icon://create-form" />
+                                </TileContent>
+                            </GenericTile>
+
+                        </FlexBox>
+                    </Panel>
+
+                    <!-- SF Time Events Sync Progress Panel -->
+                    <Panel
+                        id="syncProgressPanelHome"
+                        headerText="SF Time Events Sync in Progress"
+                        visible="{home>/isSyncInProgress}"
+                        class="homePanel syncProgressPanel">
+                        <content>
+                            <VBox class="sapUiSmallMargin">
+
+                                <!-- Batch Info -->
+                                <HBox alignItems="Center" justifyContent="SpaceBetween">
+                                    <Label text="Batch #{home>/currentSyncBatch/batchNumber}" design="Bold" />
+                                    <ObjectStatus text="{home>/currentSyncBatch/status}" state="Information" />
+                                </HBox>
+
+                                <!-- Progress Bar -->
+                                <ProgressIndicator
+                                    percentValue="{home>/syncProgressPercent}"
+                                    displayValue="{home>/currentSyncBatch/currentPage} / {home>/currentSyncBatch/totalPages} pages"
+                                    state="Information"
+                                    class="sapUiSmallMarginTop" />
+
+                                <!-- Records Info -->
+                                <HBox class="sapUiTinyMarginTop">
+                                    <Label text="Records Processed: " />
+                                    <Text text="{home>/currentSyncBatch/recordsProcessed} / {home>/currentSyncBatch/totalRecords}" class="sapUiTinyMarginBegin" />
+                                </HBox>
+
+                                <HBox class="sapUiTinyMarginTop">
+                                    <Label text="Created: " />
+                                    <Text text="{home>/currentSyncBatch/recordsCreated}" class="sapUiTinyMarginBegin sapUiTinyMarginEnd" />
+                                    <Label text="Updated: " />
+                                    <Text text="{home>/currentSyncBatch/recordsUpdated}" class="sapUiTinyMarginBegin" />
+                                </HBox>
+
+                                <!-- Error Message -->
+                                <MessageStrip
+                                    text="{home>/currentSyncBatch/errorMessage}"
+                                    type="Error"
+                                    showIcon="true"
+                                    visible="{= ${home>/currentSyncBatch/status} === 'FAILED' }"
+                                    class="sapUiSmallMarginTop" />
+
+                                <!-- Action Buttons -->
+                                <HBox class="sapUiSmallMarginTop">
+                                    <Button
+                                        text="Cancel Sync"
+                                        type="Reject"
+                                        press="onCancelSync"
+                                        visible="{= ${home>/currentSyncBatch/status} === 'IN_PROGRESS' }"
+                                        class="sapUiTinyMarginEnd" />
+                                    <Button
+                                        text="Resume Sync"
+                                        type="Emphasized"
+                                        press="onResumeSync"
+                                        visible="{= ${home>/currentSyncBatch/status} === 'FAILED' &amp;&amp; ${home>/currentSyncBatch/canResume} }"
+                                        class="sapUiTinyMarginEnd" />
+                                    <Button
+                                        text="View Details"
+                                        press="onViewSyncMonitor" />
+                                </HBox>
+
+                            </VBox>
+                        </content>
+                    </Panel>
+
+                </VBox>
+
+            </ScrollContainer>
+        </content>
+    </Page>
+
+</mvc:View>
