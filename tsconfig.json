@@ -8,6 +8,7 @@
     "strict": true,
     "strictNullChecks": true,
     "strictPropertyInitialization": false,
+    "noEmitOnError": false,
     "rootDir": "./webapp",
     "baseUrl": "./",
     "paths": {

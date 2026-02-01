@@ -65,6 +65,15 @@
                                         class="sapUiTinyMarginTop" />
                                 </VBox>
                             </HBox>
+
+                            <!-- Validation Issues Details -->
+                            <VBox visible="{= ${timesheet>/selectedRecord/hasConflicts} === true }" class="sapUiSmallMarginTop">
+                                <Label text="Validation Issues:" class="sapUiTinyMarginBottom" />
+                                <MessageStrip
+                                    text="{timesheet>/validationIssues}"
+                                    type="Error"
+                                    showIcon="true" />
+                            </VBox>
                         </VBox>
                     </f:content>
                 </f:Card>

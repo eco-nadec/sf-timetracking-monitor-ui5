@@ -102,6 +102,17 @@
                                 </TileContent>
                             </GenericTile>
 
+                            <GenericTile
+                                id="resolveConflictsTile"
+                                class="homeTile homeTilePurple"
+                                header="Resolve Conflicts"
+                                subheader="WA-TS conflict resolution"
+                                press="onResolveConflictsPress">
+                                <TileContent id="resolveConflictsTileContent">
+                                    <ImageContent id="resolveConflictsIcon" src="sap-icon://compare" />
+                                </TileContent>
+                            </GenericTile>
+
                         </FlexBox>
                     </Panel>
 

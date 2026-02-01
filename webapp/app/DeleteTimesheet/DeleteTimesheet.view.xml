@@ -11,6 +11,13 @@
 
         <content>
             <VBox class="sapUiSmallMargin">
+                <!-- Information Panel -->
+                <MessageStrip
+                    text="This page allows you to delete work assignment records in SuccessFactors by calling the CPI Delete Work Assignment API. Only records with SF Event IDs can be deleted."
+                    type="Information"
+                    showIcon="true"
+                    class="sapUiSmallMarginBottom" />
+
                 <!-- Search/Filter Panel -->
                 <Panel headerText="Search Criteria" expandable="true" expanded="true">
                     <content>
@@ -23,9 +30,9 @@
 
                             <Label text="Date Range" />
                             <HBox class="sapUiSmallMarginBottom">
-                                <DatePicker value="{deleteModel>/dateFrom}" placeholder="From Date" />
+                                <DatePicker value="{deleteModel>/dateFrom}" valueFormat="yyyy-MM-dd" displayFormat="MMM d, yyyy" placeholder="From Date" />
                                 <Text text="to" class="sapUiTinyMarginBegin sapUiTinyMarginEnd" />
-                                <DatePicker value="{deleteModel>/dateTo}" placeholder="To Date" />
+                                <DatePicker value="{deleteModel>/dateTo}" valueFormat="yyyy-MM-dd" displayFormat="MMM d, yyyy" placeholder="To Date" />
                             </HBox>
 
                             <Button
@@ -51,36 +58,57 @@
                                 mode="MultiSelect"
                                 selectionChange="onSelectionChange">
                                 <columns>
-                                    <Column width="15%">
+                                    <Column width="12%">
                                         <Text text="Employee ID" />
                                     </Column>
-                                    <Column width="25%">
+                                    <Column width="18%">
                                         <Text text="Employee Name" />
                                     </Column>
-                                    <Column width="15%">
+                                    <Column width="12%">
                                         <Text text="Date" />
                                     </Column>
                                     <Column width="15%">
-                                        <Text text="Event Type" />
+                                        <Text text="Check-In" />
                                     </Column>
-                                    <Column width="20%">
-                                        <Text text="Timestamp" />
+                                    <Column width="15%">
+                                        <Text text="Check-Out" />
                                     </Column>
                                     <Column width="10%">
-                                        <Text text="Status" />
+                                        <Text text="Hours" />
+                                    </Column>
+                                    <Column width="10%">
+                                        <Text text="Pairing" />
+                                    </Column>
+                                    <Column width="8%">
+                                        <Text text="SF Event IDs" />
                                     </Column>
                                 </columns>
                                 <items>
                                     <ColumnListItem type="Active">
                                         <cells>
-                                            <Text text="{deleteModel>workAssignmentId}" />
+                                            <Text text="{deleteModel>employeeId}" />
                                             <Text text="{deleteModel>employeeName}" />
                                             <Text text="{path: 'deleteModel>eventDate', formatter: '.formatDate'}" />
-                                            <Text text="{deleteModel>timeEventTypeCode}" />
-                                            <Text text="{path: 'deleteModel>timestampUTC', formatter: '.formatDateTime'}" />
+                                            <Text text="{path: 'deleteModel>checkInTime', formatter: '.formatDateTime'}" />
+                                            <Text text="{path: 'deleteModel>checkOutTime', formatter: '.formatDateTime'}" />
+                                            <ObjectNumber
+                                                number="{deleteModel>totalHoursWorked}"
+                                                unit="hrs"
+                                                emphasized="false" />
                                             <ObjectStatus
-                                                text="{deleteModel>approvalStatusCode}"
-                                                state="{= ${deleteModel>approvalStatusCode} === 'APPROVED' ? 'Success' : 'Warning' }" />
+                                                text="{= ${deleteModel>isPaired} ? 'Paired' : 'Unpaired' }"
+                                                state="{= ${deleteModel>isPaired} ? 'Success' : 'Warning' }" />
+                                            <HBox>
+                                                <core:Icon
+                                                    src="sap-icon://accept"
+                                                    color="{= ${deleteModel>checkInSFEventId} ? '#2b7c2b' : '#cccccc' }"
+                                                    tooltip="{= ${deleteModel>checkInSFEventId} ? 'Check-in ID: ' + ${deleteModel>checkInSFEventId} : 'No check-in ID' }"
+                                                    class="sapUiTinyMarginEnd" />
+                                                <core:Icon
+                                                    src="sap-icon://accept"
+                                                    color="{= ${deleteModel>checkOutSFEventId} ? '#2b7c2b' : '#cccccc' }"
+                                                    tooltip="{= ${deleteModel>checkOutSFEventId} ? 'Check-out ID: ' + ${deleteModel>checkOutSFEventId} : 'No check-out ID' }" />
+                                            </HBox>
                                         </cells>
                                     </ColumnListItem>
                                 </items>
@@ -88,13 +116,20 @@
 
                             <OverflowToolbar class="sapUiTinyMarginTop">
                                 <ToolbarSpacer />
-                                <Text text="{deleteModel>/selectedCount} selected" class="sapUiTinyMarginEnd" />
+                                <VBox>
+                                    <Text text="{deleteModel>/selectedCount} selected" class="sapUiTinyMarginBottom" />
+                                    <Text
+                                        text="Note: This will delete work assignments in SuccessFactors via CPI"
+                                        class="sapUiTinyText"
+                                        visible="{= ${deleteModel>/selectedCount} > 0}" />
+                                </VBox>
                                 <Button
                                     text="Delete Selected"
                                     press="onDeleteSelected"
                                     type="Reject"
                                     icon="sap-icon://delete"
-                                    enabled="{= ${deleteModel>/selectedCount} > 0}" />
+                                    enabled="{= ${deleteModel>/selectedCount} > 0 &amp;&amp; !${deleteModel>/isDeleting} }"
+                                    busy="{deleteModel>/isDeleting}" />
                             </OverflowToolbar>
                         </VBox>
                     </content>

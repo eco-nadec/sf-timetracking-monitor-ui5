@@ -1,0 +1,170 @@
+/**
+ * CPI API Client for Work Assignment Sync
+ * @namespace timeTracking.monitor.shared
+ * @description Client for calling CPI GetWorkAssignmentFull endpoint
+ * Fetches work assignments from SuccessFactors via CPI integration flow
+ */
+import { API_ENDPOINTS } from "./constants";
+export class WorkAssignmentCpiApi {
+    /**
+     * Get CPI authentication headers
+     * Note: Update these credentials based on your CPI configuration
+     */
+    static getCpiHeaders() {
+        // TODO: Replace with actual CPI credentials from environment or configuration
+        // The curl example shows: Authorization: ••••••
+        // You need to provide the actual base64 encoded credentials
+        const username = "your-cpi-username";
+        const password = "your-cpi-password";
+        const basicAuth = btoa(`${username}:${password}`);
+        return {
+            "Content-Type": "application/json",
+            "Authorization": `Basic ${basicAuth}`
+        };
+    }
+    /**
+     * Fetch work assignments from SF via CPI
+     * @param request Request parameters with date range and pagination
+     * @returns Promise with work assignments data
+     *
+     * @example
+     * const result = await WorkAssignmentCpiApi.getWorkAssignments({
+     *   fromDate: "2025-01-01",
+     *   toDate: "2025-01-07",
+     *   pageSize: 10,
+     *   skip: 0
+     * });
+     */
+    static async getWorkAssignments(request) {
+        // Validate required parameters
+        if (!request.fromDate || !request.toDate) {
+            return {
+                success: false,
+                error: "fromDate and toDate are required"
+            };
+        }
+        if (!request.pageSize || request.pageSize <= 0) {
+            return {
+                success: false,
+                error: "pageSize must be greater than 0"
+            };
+        }
+        try {
+            console.log("[WorkAssignmentCpiApi] Fetching work assignments from CPI:", {
+                endpoint: API_ENDPOINTS.CPI_GET_WORK_ASSIGNMENT,
+                fromDate: request.fromDate,
+                toDate: request.toDate,
+                pageSize: request.pageSize,
+                skip: request.skip || 0
+            });
+            const response = await fetch(API_ENDPOINTS.CPI_GET_WORK_ASSIGNMENT, {
+                method: "POST",
+                headers: this.getCpiHeaders(),
+                body: JSON.stringify(request)
+            });
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error("[WorkAssignmentCpiApi] Fetch failed:", {
+                    status: response.status,
+                    statusText: response.statusText,
+                    error: errorText
+                });
+                throw new Error(`CPI request failed: ${response.status} ${response.statusText}`);
+            }
+            // Parse response
+            const data = await response.json();
+            console.log("[WorkAssignmentCpiApi] Fetch successful:", {
+                recordsReturned: data.workAssignments?.length || 0,
+                totalCount: data.totalCount
+            });
+            return {
+                success: true,
+                message: `Successfully fetched ${data.workAssignments?.length || 0} work assignment(s)`,
+                data: data
+            };
+        }
+        catch (error) {
+            console.error("[WorkAssignmentCpiApi] Fetch work assignments failed:", error);
+            return {
+                success: false,
+                error: error.message || "Failed to fetch work assignments from CPI",
+                message: "Failed to fetch work assignments. Please check CPI connection and credentials."
+            };
+        }
+    }
+    /**
+     * Fetch work assignments with automatic pagination
+     * Continues fetching until all records are retrieved
+     * @param fromDate Start date (YYYY-MM-DD)
+     * @param toDate End date (YYYY-MM-DD)
+     * @param pageSize Records per page (default: 100)
+     * @param onProgress Optional callback for progress updates
+     * @returns Promise with all work assignments
+     */
+    static async getAllWorkAssignments(fromDate, toDate, pageSize = 100, onProgress) {
+        const allWorkAssignments = [];
+        let skip = 0;
+        let totalCount;
+        try {
+            while (true) {
+                const result = await this.getWorkAssignments({
+                    fromDate,
+                    toDate,
+                    pageSize,
+                    skip
+                });
+                if (!result.success || !result.data) {
+                    return result;
+                }
+                const { workAssignments, totalCount: total } = result.data;
+                // First page gives us total count
+                if (totalCount === undefined && total !== undefined) {
+                    totalCount = total;
+                }
+                // Add fetched records
+                if (workAssignments && workAssignments.length > 0) {
+                    allWorkAssignments.push(...workAssignments);
+                }
+                // Progress callback
+                if (onProgress && totalCount) {
+                    onProgress(allWorkAssignments.length, totalCount);
+                }
+                // Check if we got all records
+                if (!workAssignments || workAssignments.length < pageSize) {
+                    break; // Last page
+                }
+                if (totalCount && allWorkAssignments.length >= totalCount) {
+                    break; // Got all records
+                }
+                // Move to next page
+                skip += pageSize;
+                // Rate limiting: wait 1 second between requests
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            return {
+                success: true,
+                message: `Successfully fetched ${allWorkAssignments.length} work assignment(s)`,
+                data: {
+                    workAssignments: allWorkAssignments,
+                    totalCount: totalCount || allWorkAssignments.length,
+                    pageSize,
+                    skip: 0
+                }
+            };
+        }
+        catch (error) {
+            console.error("[WorkAssignmentCpiApi] Get all work assignments failed:", error);
+            return {
+                success: false,
+                error: error.message || "Failed to fetch all work assignments",
+                message: "Failed to fetch work assignments. Please try again.",
+                data: {
+                    workAssignments: allWorkAssignments, // Return partial data
+                    totalCount: totalCount,
+                    pageSize,
+                    skip
+                }
+            };
+        }
+    }
+}

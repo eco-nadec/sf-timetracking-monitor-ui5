@@ -1,37 +1,591 @@
 <mvc:View
     controllerName="timeTracking.monitor.app.Conflicts.Conflicts"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    displayBlock="true">
 
     <Page
-        title="Resolve Conflicts"
+        id="conflictsPage"
+        title="WA-TS Conflict Detection"
         showNavButton="true"
         navButtonPress="onNavBack"
-        backgroundDesign="Solid">
+        backgroundDesign="Solid"
+        busy="{= ${conflicts>/isLoading} || ${conflicts>/isPreviewLoading} || ${conflicts>/isCheckingOverlaps} || ${conflicts>/isDetecting} }"
+        busyIndicatorDelay="0">
 
         <headerContent>
             <Button
-                text="Detect Conflicts"
-                icon="sap-icon://search"
+                id="refreshBtn"
+                icon="sap-icon://refresh"
                 type="Transparent"
-                press="onDetectConflicts"
-                visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
+                press="onRefresh"
+                tooltip="Refresh data" />
         </headerContent>
 
         <content>
-            <IllustratedMessage
-                illustrationType="sapIllus-SuccessCheckMark"
-                title="No Conflicts"
-                description="No conflicts detected. Run conflict detection after syncing timesheets and work assignments."
-                class="sapUiMediumMargin">
-                <additionalContent>
-                    <Button
-                        text="Detect Conflicts"
-                        type="Emphasized"
-                        press="onDetectConflicts"
-                        visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
-                </additionalContent>
-            </IllustratedMessage>
+            <IconTabBar
+                id="wizardTabBar"
+                selectedKey="{conflicts>/currentWizardStep}"
+                expandable="false"
+                stretchContentHeight="true"
+                class="sapUiNoContentPadding"
+                select="onWizardStepSelect">
+
+                <items>
+                    <!-- Step 1: Select Period & Preview Work Assignments -->
+                    <IconTabFilter
+                        key="step1"
+                        text="1. Work Assignments"
+                        icon="sap-icon://calendar"
+                        design="Horizontal">
+
+                        <VBox class="sapUiMediumMargin">
+                            <Panel headerText="Select Detection Period" class="sapUiSmallMarginBottom">
+                                <VBox class="sapUiSmallMargin">
+                                    <MessageStrip
+                                        text="Select a date range to find work assignments in that period."
+                                        type="Information"
+                                        showIcon="true"
+                                        class="sapUiSmallMarginBottom" />
+
+                                    <HBox alignItems="End" wrap="Wrap" class="sapUiSmallMarginTop">
+                                        <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                            <Label text="From Date" required="true" />
+                                            <DatePicker
+                                                id="detectFromDatePicker"
+                                                value="{conflicts>/detectFromDate}"
+                                                valueFormat="yyyy-MM-dd"
+                                                displayFormat="MMM d, yyyy"
+                                                placeholder="Select start date"
+                                                width="12rem" />
+                                        </VBox>
+                                        <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                            <Label text="To Date" required="true" />
+                                            <DatePicker
+                                                id="detectToDatePicker"
+                                                value="{conflicts>/detectToDate}"
+                                                valueFormat="yyyy-MM-dd"
+                                                displayFormat="MMM d, yyyy"
+                                                placeholder="Select end date"
+                                                width="12rem" />
+                                        </VBox>
+                                        <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                            <Label text="Employee ID (Optional)" />
+                                            <Input
+                                                id="detectEmployeeIdInput"
+                                                value="{conflicts>/detectEmployeeId}"
+                                                placeholder="Leave empty for all"
+                                                width="12rem" />
+                                        </VBox>
+                                        <Button
+                                            text="Load Work Assignments"
+                                            type="Emphasized"
+                                            icon="sap-icon://search"
+                                            press="onPreviewWorkAssignments"
+                                            class="sapUiSmallMarginBottom" />
+                                    </HBox>
+                                </VBox>
+                            </Panel>
+
+                            <!-- Empty state when no preview yet -->
+                            <IllustratedMessage
+                                visible="{= !${conflicts>/hasPreviewedWAs} }"
+                                illustrationType="sapIllus-SearchEarth"
+                                title="Select Period"
+                                description="Choose a date range above and click 'Load Work Assignments' to see work assignments."
+                                class="sapUiLargeMarginTop" />
+
+                            <!-- Work Assignments Table -->
+                            <Panel
+                                visible="{conflicts>/hasPreviewedWAs}"
+                                class="sapUiSmallMarginTop">
+
+                                <headerToolbar>
+                                    <Toolbar>
+                                        <Title text="Work Assignments" level="H4" />
+                                        <ToolbarSpacer />
+                                        <ObjectStatus
+                                            text="{conflicts>/previewWACount} work assignments found"
+                                            state="Information" />
+                                        <Button
+                                            text="Next: Check Overlaps"
+                                            type="Emphasized"
+                                            icon="sap-icon://navigation-right-arrow"
+                                            press="onGoToStep2"
+                                            enabled="{= ${conflicts>/previewWACount} > 0 }"
+                                            class="sapUiSmallMarginBegin" />
+                                    </Toolbar>
+                                </headerToolbar>
+
+                                <Table
+                                    id="previewWATable"
+                                    items="{conflicts>/previewWorkAssignments}"
+                                    growing="true"
+                                    growingThreshold="50"
+                                    mode="None">
+                                    <columns>
+                                        <Column width="10rem">
+                                            <Text text="Employee" />
+                                        </Column>
+                                        <Column width="8rem">
+                                            <Text text="Start Date" />
+                                        </Column>
+                                        <Column width="8rem">
+                                            <Text text="End Date" />
+                                        </Column>
+                                        <Column width="8rem">
+                                            <Text text="Work Time" />
+                                        </Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem>
+                                            <cells>
+                                                <Text text="{conflicts>employeeId}" />
+                                                <Text text="{conflicts>startDate}" />
+                                                <Text text="{= ${conflicts>endDate} || ${conflicts>startDate} }" />
+                                                <Text text="{conflicts>startTime} - {conflicts>endTime}" />
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </Panel>
+                        </VBox>
+                    </IconTabFilter>
+
+                    <!-- Step 2: Check Overlaps -->
+                    <IconTabFilter
+                        key="step2"
+                        text="2. Check Overlaps"
+                        icon="sap-icon://compare"
+                        design="Horizontal"
+                        enabled="{conflicts>/hasPreviewedWAs}">
+
+                        <VBox class="sapUiMediumMargin">
+                            <Panel class="sapUiSmallMarginBottom">
+                                <headerToolbar>
+                                    <Toolbar>
+                                        <Title text="Timesheet Overlap Check" level="H4" />
+                                        <ToolbarSpacer />
+                                        <Button
+                                            text="Check for Overlaps"
+                                            type="Emphasized"
+                                            icon="sap-icon://compare"
+                                            press="onCheckOverlaps"
+                                            visible="{= !${conflicts>/hasCheckedOverlaps} }" />
+                                        <Button
+                                            text="Re-check Overlaps"
+                                            icon="sap-icon://refresh"
+                                            press="onCheckOverlaps"
+                                            visible="{conflicts>/hasCheckedOverlaps}"
+                                            class="sapUiSmallMarginEnd" />
+                                        <ObjectStatus
+                                            text="{conflicts>/dailyCheckCount} daily entries"
+                                            state="Information"
+                                            visible="{conflicts>/hasCheckedOverlaps}" />
+                                        <ObjectStatus
+                                            text="{conflicts>/potentialConflictsCount} potential conflicts"
+                                            state="{= ${conflicts>/potentialConflictsCount} > 0 ? 'Error' : 'Success' }"
+                                            visible="{conflicts>/hasCheckedOverlaps}"
+                                            class="sapUiSmallMarginBegin" />
+                                    </Toolbar>
+                                </headerToolbar>
+
+                                <VBox class="sapUiSmallMargin">
+                                    <MessageStrip
+                                        visible="{= !${conflicts>/hasCheckedOverlaps} }"
+                                        text="Click 'Check for Overlaps' to compare work assignments with timesheet entries and identify potential conflicts."
+                                        type="Information"
+                                        showIcon="true" />
+
+                                    <MessageStrip
+                                        visible="{= ${conflicts>/hasCheckedOverlaps} &amp;&amp; ${conflicts>/potentialConflictsCount} > 0 }"
+                                        text="Found {conflicts>/potentialConflictsCount} potential overlap(s) where work assignment times overlap with timesheet times."
+                                        type="Warning"
+                                        showIcon="true" />
+
+                                    <MessageStrip
+                                        visible="{= ${conflicts>/hasCheckedOverlaps} &amp;&amp; ${conflicts>/potentialConflictsCount} === 0 }"
+                                        text="No overlaps found. Work assignment times do not conflict with timesheet entries."
+                                        type="Success"
+                                        showIcon="true" />
+                                </VBox>
+
+                                <!-- Daily Checks Table -->
+                                <Table
+                                    id="dailyChecksTable"
+                                    items="{conflicts>/dailyConflictChecks}"
+                                    growing="true"
+                                    growingThreshold="50"
+                                    mode="None"
+                                    visible="{conflicts>/hasCheckedOverlaps}">
+                                    <columns>
+                                        <Column width="10rem">
+                                            <Text text="Employee" />
+                                        </Column>
+                                        <Column width="7rem">
+                                            <Text text="Date" />
+                                        </Column>
+                                        <Column width="7rem">
+                                            <Text text="WA Time" />
+                                        </Column>
+                                        <Column width="5rem" hAlign="Center">
+                                            <Text text="Has TS" />
+                                        </Column>
+                                        <Column width="7rem">
+                                            <Text text="TS Time" />
+                                        </Column>
+                                        <Column width="6rem" hAlign="Center">
+                                            <Text text="Overlap" />
+                                        </Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem highlight="{= ${conflicts>hasPotentialConflict} ? 'Error' : 'None' }">
+                                            <cells>
+                                                <Text text="{conflicts>employeeId}" />
+                                                <Text text="{conflicts>date}" />
+                                                <Text text="{conflicts>waStartTime} - {conflicts>waEndTime}" />
+                                                <ObjectStatus
+                                                    text="{= ${conflicts>hasTimesheet} ? 'Yes' : 'No' }"
+                                                    state="{= ${conflicts>hasTimesheet} ? 'Success' : 'None' }"
+                                                    icon="{= ${conflicts>hasTimesheet} ? 'sap-icon://accept' : 'sap-icon://decline' }" />
+                                                <Text text="{= ${conflicts>hasTimesheet} ? (${conflicts>timesheetCheckIn} + ' - ' + ${conflicts>timesheetCheckOut}) : '-' }" />
+                                                <ObjectStatus
+                                                    text="{= ${conflicts>hasPotentialConflict} ? 'Yes' : 'No' }"
+                                                    state="{= ${conflicts>hasPotentialConflict} ? 'Error' : 'Success' }"
+                                                    icon="{= ${conflicts>hasPotentialConflict} ? 'sap-icon://warning' : 'sap-icon://accept' }" />
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </Panel>
+
+                            <!-- Navigation buttons -->
+                            <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginTop">
+                                <Button
+                                    text="Back to Work Assignments"
+                                    icon="sap-icon://nav-back"
+                                    press="onBackToStep1" />
+                                <Button
+                                    text="Next: Run Detection"
+                                    type="Emphasized"
+                                    icon="sap-icon://initiative"
+                                    press="onGoToStep3"
+                                    enabled="{conflicts>/hasCheckedOverlaps}" />
+                            </HBox>
+                        </VBox>
+                    </IconTabFilter>
+
+                    <!-- Step 3: Run Detection -->
+                    <IconTabFilter
+                        key="step3"
+                        text="3. Run Detection"
+                        icon="sap-icon://search"
+                        design="Horizontal"
+                        enabled="{conflicts>/hasCheckedOverlaps}">
+
+                        <VBox class="sapUiMediumMargin">
+                            <Panel headerText="Detection Summary" class="sapUiSmallMarginBottom">
+                                <VBox class="sapUiMediumMargin" alignItems="Center">
+                                    <ObjectHeader
+                                        title="Ready to Detect Conflicts"
+                                        icon="sap-icon://activity-items"
+                                        responsive="true"
+                                        fullScreenOptimized="false">
+                                        <attributes>
+                                            <ObjectAttribute
+                                                title="Date Range"
+                                                text="{conflicts>/detectFromDate} to {conflicts>/detectToDate}" />
+                                            <ObjectAttribute
+                                                title="Employee Filter"
+                                                text="{= ${conflicts>/detectEmployeeId} || 'All Employees' }" />
+                                        </attributes>
+                                        <statuses>
+                                            <ObjectStatus
+                                                title="Work Assignments"
+                                                text="{conflicts>/previewWACount}"
+                                                state="Information" />
+                                            <ObjectStatus
+                                                title="Daily Entries"
+                                                text="{conflicts>/dailyCheckCount}"
+                                                state="Information" />
+                                            <ObjectStatus
+                                                title="Potential Conflicts"
+                                                text="{conflicts>/potentialConflictsCount}"
+                                                state="{= ${conflicts>/potentialConflictsCount} > 0 ? 'Warning' : 'Success' }" />
+                                        </statuses>
+                                    </ObjectHeader>
+
+                                    <MessageStrip
+                                        text="Click 'Run Detection' to analyze all overlaps and create conflict records in the system."
+                                        type="Information"
+                                        showIcon="true"
+                                        class="sapUiMediumMarginTop"
+                                        width="100%" />
+
+                                    <HBox justifyContent="Center" class="sapUiLargeMarginTop">
+                                        <Button
+                                            text="Back to Overlaps"
+                                            icon="sap-icon://nav-back"
+                                            press="onBackToStep2"
+                                            class="sapUiSmallMarginEnd" />
+                                        <Button
+                                            text="Run Detection"
+                                            type="Emphasized"
+                                            icon="sap-icon://initiative"
+                                            press="onStartDetection" />
+                                    </HBox>
+                                </VBox>
+                            </Panel>
+                        </VBox>
+                    </IconTabFilter>
+
+                    <!-- Step 4: View Conflicts -->
+                    <IconTabFilter
+                        key="step4"
+                        text="4. View Conflicts"
+                        icon="sap-icon://list"
+                        design="Horizontal"
+                        count="{conflicts>/conflictCount}">
+
+                        <VBox class="sapUiSmallMargin">
+
+                            <!-- Filter Toolbar -->
+                            <OverflowToolbar id="filterToolbar" class="sapUiTinyMarginBottom">
+                                <Label text="Status:" />
+                                <Select
+                                    id="statusFilter"
+                                    selectedKey="{conflicts>/filters/status}"
+                                    change="onFilterChange"
+                                    width="10rem">
+                                    <core:Item key="" text="All" />
+                                    <core:Item key="DETECTED" text="Detected" />
+                                    <core:Item key="RESOLVED" text="Resolved" />
+                                    <core:Item key="FAILED" text="Failed" />
+                                    <core:Item key="SKIPPED" text="Skipped" />
+                                </Select>
+
+                                <ToolbarSpacer />
+
+                                <Label text="Conflict Type:" />
+                                <Select
+                                    id="typeFilter"
+                                    selectedKey="{conflicts>/filters/conflictType}"
+                                    change="onFilterChange"
+                                    width="14rem">
+                                    <core:Item key="" text="All Types" />
+                                    <core:Item key="WA_INSIDE_TS" text="WA Inside TS" />
+                                    <core:Item key="TS_INSIDE_WA" text="TS Inside WA" />
+                                    <core:Item key="PARTIAL_CHECKOUT_OVERLAP" text="Checkout Overlap" />
+                                    <core:Item key="PARTIAL_CHECKIN_OVERLAP" text="Checkin Overlap" />
+                                </Select>
+
+                                <ToolbarSpacer />
+
+                                <SearchField
+                                    id="employeeSearch"
+                                    placeholder="Search by Employee ID..."
+                                    search="onEmployeeSearch"
+                                    liveChange="onEmployeeSearch"
+                                    width="15rem" />
+
+                                <ToolbarSpacer />
+
+                                <Button
+                                    text="New Detection"
+                                    icon="sap-icon://add"
+                                    press="onNewDetection"
+                                    type="Transparent" />
+                            </OverflowToolbar>
+
+                            <!-- Statistics Panel -->
+                            <Panel
+                                id="statsPanel"
+                                headerText="Conflict Statistics"
+                                class="sapUiTinyMarginBottom"
+                                visible="{= ${conflicts>/statistics/total} > 0 }">
+                                <HBox alignItems="Center" justifyContent="SpaceAround" class="sapUiSmallMargin">
+                                    <VBox alignItems="Center">
+                                        <ObjectNumber
+                                            number="{conflicts>/statistics/total}"
+                                            unit="Total"
+                                            state="Information" />
+                                    </VBox>
+                                    <VBox alignItems="Center">
+                                        <ObjectNumber
+                                            number="{conflicts>/statistics/detected}"
+                                            unit="Detected"
+                                            state="Warning" />
+                                    </VBox>
+                                    <VBox alignItems="Center">
+                                        <ObjectNumber
+                                            number="{conflicts>/statistics/resolved}"
+                                            unit="Resolved"
+                                            state="Success" />
+                                    </VBox>
+                                    <VBox alignItems="Center">
+                                        <ObjectNumber
+                                            number="{conflicts>/statistics/failed}"
+                                            unit="Failed"
+                                            state="Error" />
+                                    </VBox>
+                                </HBox>
+                            </Panel>
+
+                            <!-- Conflicts Table -->
+                            <Table
+                                id="conflictsTable"
+                                items="{conflicts>/conflicts}"
+                                mode="MultiSelect"
+                                selectionChange="onSelectionChange"
+                                growing="true"
+                                growingThreshold="50"
+                                noDataText="No conflicts found. Complete the detection steps to find conflicts.">
+
+                                <headerToolbar>
+                                    <OverflowToolbar>
+                                        <Title text="Detected Conflicts ({conflicts>/conflictCount})" />
+                                        <ToolbarSpacer />
+                                        <Button
+                                            id="resolveSelectedBtn"
+                                            text="Resolve Selected"
+                                            icon="sap-icon://accept"
+                                            type="Accept"
+                                            press="onResolveSelected"
+                                            enabled="{conflicts>/hasSelection}" />
+                                        <Button
+                                            id="skipSelectedBtn"
+                                            text="Skip Selected"
+                                            icon="sap-icon://decline"
+                                            type="Reject"
+                                            press="onSkipSelected"
+                                            enabled="{conflicts>/hasSelection}" />
+                                    </OverflowToolbar>
+                                </headerToolbar>
+
+                                <columns>
+                                    <Column width="8rem">
+                                        <Text text="Employee" />
+                                    </Column>
+                                    <Column width="7rem">
+                                        <Text text="Date" />
+                                    </Column>
+                                    <Column width="8rem">
+                                        <Text text="WA Time" />
+                                    </Column>
+                                    <Column width="8rem">
+                                        <Text text="TS Time" />
+                                    </Column>
+                                    <Column width="9rem">
+                                        <Text text="Conflict Type" />
+                                    </Column>
+                                    <Column width="6rem">
+                                        <Text text="Overlap" />
+                                    </Column>
+                                    <Column width="8rem">
+                                        <Text text="Action" />
+                                    </Column>
+                                    <Column width="6rem">
+                                        <Text text="Status" />
+                                    </Column>
+                                    <Column width="6rem" hAlign="Center">
+                                        <Text text="Actions" />
+                                    </Column>
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem type="Active" press="onConflictPress">
+                                        <cells>
+                                            <Text text="{conflicts>employeeId}" />
+                                            <Text text="{conflicts>waDate}" />
+                                            <VBox>
+                                                <Text text="{conflicts>waStartTime}" />
+                                                <Text text="to {conflicts>waEndTime}" />
+                                            </VBox>
+                                            <VBox>
+                                                <Text text="{
+                                                    path: 'conflicts>checkInTime',
+                                                    formatter: '.formatTime'
+                                                }" />
+                                                <Text text="to {
+                                                    path: 'conflicts>checkOutTime',
+                                                    formatter: '.formatTime'
+                                                }" />
+                                            </VBox>
+                                            <ObjectStatus
+                                                text="{
+                                                    path: 'conflicts>conflictType',
+                                                    formatter: '.formatConflictType'
+                                                }"
+                                                state="{
+                                                    path: 'conflicts>conflictType',
+                                                    formatter: '.formatConflictTypeState'
+                                                }" />
+                                            <Text text="{conflicts>overlapMinutes} min" />
+                                            <Text text="{
+                                                path: 'conflicts>proposedAction',
+                                                formatter: '.formatProposedAction'
+                                            }" />
+                                            <ObjectStatus
+                                                text="{conflicts>status}"
+                                                state="{
+                                                    path: 'conflicts>status',
+                                                    formatter: '.formatStatusState'
+                                                }"
+                                                icon="{
+                                                    path: 'conflicts>status',
+                                                    formatter: '.formatStatusIcon'
+                                                }" />
+                                            <HBox justifyContent="Center">
+                                                <Button
+                                                    icon="sap-icon://detail-view"
+                                                    type="Transparent"
+                                                    press="onViewDetails"
+                                                    tooltip="View Details"
+                                                    class="sapUiTinyMarginEnd" />
+                                                <Button
+                                                    icon="sap-icon://accept"
+                                                    type="Accept"
+                                                    press="onResolveConflict"
+                                                    tooltip="Resolve"
+                                                    visible="{= ${conflicts>status} === 'DETECTED' || ${conflicts>status} === 'FAILED' }" />
+                                            </HBox>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+
+                            <!-- Empty State -->
+                            <IllustratedMessage
+                                id="noConflictsMessage"
+                                illustrationType="sapIllus-SuccessCheckMark"
+                                title="No Conflicts Found"
+                                description="No conflicts detected. Complete the detection steps to find WA-TS overlaps."
+                                visible="{= ${conflicts>/conflictCount} === 0 &amp;&amp; !${conflicts>/isLoading} }"
+                                class="sapUiMediumMargin">
+                                <additionalContent>
+                                    <Button
+                                        text="Start New Detection"
+                                        type="Emphasized"
+                                        press="onNewDetection" />
+                                </additionalContent>
+                            </IllustratedMessage>
+
+                        </VBox>
+                    </IconTabFilter>
+                </items>
+            </IconTabBar>
         </content>
+
+        <footer>
+            <OverflowToolbar id="footerToolbar" visible="{conflicts>/hasSelection}">
+                <ToolbarSpacer />
+                <Label text="{conflicts>/selectedCount} conflict(s) selected" />
+                <ToolbarSpacer />
+            </OverflowToolbar>
+        </footer>
     </Page>
+
 </mvc:View>

@@ -1,0 +1,80 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog
+        id="postJSONDialog"
+        title="Post JSON to SuccessFactors"
+        contentWidth="700px"
+        contentHeight="500px"
+        resizable="true">
+        <content>
+            <VBox class="sapUiSmallMargin">
+                <!-- Instructions -->
+                <MessageStrip
+                    text="Paste your Matrix attendance data in Kronos format below. The system will convert and sync each event to SuccessFactors automatically."
+                    type="Information"
+                    showIcon="true"
+                    class="sapUiSmallMarginBottom" />
+
+                <!-- JSON TextArea -->
+                <Label text="JSON Payload:" required="true" />
+                <TextArea
+                    value="{matrixSync>/jsonPayload}"
+                    rows="15"
+                    width="100%"
+                    placeholder='{
+  "Kronos_Attendance_Data_Req": [
+    {
+      "Emp_ID": "30109",
+      "Device_Name": "Riyadh Main Office",
+      "Device_Location": "Riyadh",
+      "Checked_Time": "2026-01-28T05:30:00.000Z",
+      "Check_Type": "In"
+    },
+    {
+      "Emp_ID": "30109",
+      "Device_Name": "Riyadh Main Office",
+      "Device_Location": "Riyadh",
+      "Checked_Time": "2026-01-28T14:30:00.000Z",
+      "Check_Type": "Out"
+    }
+  ]
+}'
+                    class="sapUiSmallMarginBottom" />
+
+                <!-- Validation Message -->
+                <MessageStrip
+                    text="{matrixSync>/jsonValidationMessage}"
+                    type="{matrixSync>/jsonValidationType}"
+                    showIcon="true"
+                    visible="{= ${matrixSync>/jsonValidationMessage} !== '' }"
+                    class="sapUiSmallMarginTop" />
+
+                <!-- Format Hints -->
+                <VBox class="sapUiSmallMarginTop">
+                    <Label text="Required Fields:" class="sapUiTinyMarginBottom" />
+                    <Text text="• Emp_ID: Employee ID" />
+                    <Text text="• Checked_Time: ISO 8601 timestamp (e.g., 2026-01-28T05:30:00.000Z)" />
+                    <Text text="• Check_Type: 'In' or 'Out'" />
+                    <Label text="Optional Fields:" class="sapUiTinyMarginTop sapUiTinyMarginBottom" />
+                    <Text text="• Device_Name: Device identifier" />
+                    <Text text="• Device_Location: Location name" />
+                </VBox>
+            </VBox>
+        </content>
+        <beginButton>
+            <Button
+                text="Post to SF"
+                type="Emphasized"
+                press="onPostJSON"
+                icon="sap-icon://upload"
+                enabled="{= ${matrixSync>/jsonPayload}.length > 0 }" />
+        </beginButton>
+        <endButton>
+            <Button
+                text="Cancel"
+                press="onClosePostJSONDialog" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

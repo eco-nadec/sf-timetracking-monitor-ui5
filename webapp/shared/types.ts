@@ -63,6 +63,8 @@ export interface WorkAssignment {
     assignmentType: string;
     startDate: string;
     endDate: string;
+    startTime?: string;
+    endTime?: string;
     status_ID: string;
     hoursPerWeek: number;
     costCenter: string;
@@ -202,4 +204,92 @@ export interface EmployeeTimeTracking {
     hasConflicts: boolean;
     relatedEvents: string;
     syncBatch_ID: string;
+}
+
+// ============ Conflict Resolution Interfaces ============
+
+export interface DetectedConflict {
+    conflictId: string;
+    workAssignmentId: string;
+    employeeId: string;
+    employeeName: string;
+    waDate: string;
+    waStartTime: string;
+    waEndTime: string;
+    checkInTime: string;
+    checkOutTime: string;
+    conflictType: 'WA_INSIDE_TS' | 'TS_INSIDE_WA' | 'PARTIAL_CHECKOUT_OVERLAP' | 'PARTIAL_CHECKIN_OVERLAP' | 'COMPLEX_OVERLAP' | 'NO_OVERLAP';
+    proposedAction: 'DELETE_WA' | 'DELETE_TS_EVENTS' | 'TRIM_CHECKOUT' | 'TRIM_CHECKIN' | 'MANUAL_REVIEW' | 'NONE';
+    overlapMinutes: number;
+    status: 'DETECTED' | 'RESOLVING' | 'RESOLVED' | 'FAILED' | 'SKIPPED';
+    detectedAt: string;
+}
+
+export interface ConflictDetails extends DetectedConflict {
+    checkInSFEventId?: string;
+    checkOutSFEventId?: string;
+    proposedActionDetails?: string;
+    overlapStartTime?: string;
+    overlapEndTime?: string;
+    resolvedAt?: string;
+    cpiResponseBody?: string;
+    errorMessage?: string;
+}
+
+export interface ConflictDetectionBatch {
+    batchId: string;
+    batchNumber: number;
+    status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED';
+    dateFrom: string;
+    dateTo: string;
+    workAssignmentsScanned: number;
+    timesheetsScanned: number;
+    conflictsFound: number;
+    conflictsResolved: number;
+    conflictsFailed: number;
+    startedAt: string;
+    completedAt?: string;
+    errorMessage?: string;
+}
+
+export interface ConflictResolutionResult {
+    success: boolean;
+    conflictId: string;
+    action: string;
+    message: string;
+    cpiResponse?: string;
+}
+
+export interface BatchResolutionResult {
+    success: boolean;
+    totalProcessed: number;
+    succeeded: number;
+    failed: number;
+    results: ConflictResolutionResult[];
+}
+
+// ============ Conflict Detection Preview Interfaces ============
+
+export interface PreviewWorkAssignment {
+    ID: string;
+    sfAssignmentId: string;
+    employeeId: string;
+    employeeName: string;
+    startDate: string;
+    endDate?: string;
+    startTime: string;
+    endTime: string;
+}
+
+export interface DailyConflictCheck {
+    waId: string;
+    employeeId: string;
+    employeeName: string;
+    date: string;
+    waStartTime: string;
+    waEndTime: string;
+    hasTimesheet: boolean;
+    timesheetCheckIn?: string;
+    timesheetCheckOut?: string;
+    hasPotentialConflict: boolean;
 }

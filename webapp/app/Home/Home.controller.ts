@@ -427,6 +427,13 @@ export default class HomeController extends BaseController {
     }
 
     /**
+     * Navigate to Resolve Conflicts page
+     */
+    public onResolveConflictsPress(): void {
+        this.navTo("RouteConflicts");
+    }
+
+    /**
      * Clean up on exit
      */
     public onExit(): void {

@@ -1,0 +1,115 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form">
+
+    <Dialog
+        title="Sync Work Assignments from SuccessFactors"
+        contentWidth="550px">
+
+        <content>
+            <VBox class="sapUiSmallMargin">
+
+                <!-- Information Message -->
+                <MessageStrip
+                    text="Fetch work assignments from SuccessFactors via CPI integration. Select date range and sync mode."
+                    type="Information"
+                    showIcon="true"
+                    class="sapUiTinyMarginBottom" />
+
+                <!-- Date Range Selection -->
+                <f:SimpleForm
+                    layout="ResponsiveGridLayout"
+                    labelSpanXL="4"
+                    labelSpanL="4"
+                    labelSpanM="4"
+                    labelSpanS="12"
+                    emptySpanXL="0"
+                    emptySpanL="0"
+                    emptySpanM="0"
+                    emptySpanS="0"
+                    columnsXL="1"
+                    columnsL="1"
+                    columnsM="1">
+
+                    <f:content>
+                        <!-- From Date -->
+                        <Label text="From Date" required="true" />
+                        <DatePicker
+                            id="idWASyncFromDatePicker"
+                            value="{workAssignmentPage>/syncFromDate}"
+                            valueFormat="yyyy-MM-dd"
+                            displayFormat="MMM dd, yyyy"
+                            placeholder="Select start date"
+                            width="100%" />
+
+                        <!-- To Date -->
+                        <Label text="To Date" required="true" />
+                        <DatePicker
+                            id="idWASyncToDatePicker"
+                            value="{workAssignmentPage>/syncToDate}"
+                            valueFormat="yyyy-MM-dd"
+                            displayFormat="MMM dd, yyyy"
+                            placeholder="Select end date"
+                            width="100%" />
+
+                        <!-- Sync Mode -->
+                        <Label text="Sync Mode" required="true" />
+                        <Select
+                            id="idWASyncMode"
+                            selectedKey="{workAssignmentPage>/syncMode}"
+                            width="100%">
+                            <items>
+                                <core:Item key="UPSERT" text="UPSERT (Update or Insert)" />
+                                <core:Item key="REPLACE_ALL" text="REPLACE ALL (Delete existing in range, then insert)" />
+                            </items>
+                        </Select>
+
+                        <!-- Page Size -->
+                        <Label text="Records per Page" />
+                        <Select
+                            id="idWASyncPageSize"
+                            selectedKey="{workAssignmentPage>/syncPageSize}"
+                            width="100%">
+                            <items>
+                                <core:Item key="10" text="10" />
+                                <core:Item key="20" text="20" />
+                                <core:Item key="50" text="50" />
+                                <core:Item key="100" text="100" />
+                            </items>
+                        </Select>
+                    </f:content>
+                </f:SimpleForm>
+
+                <!-- Sync Mode Explanation -->
+                <MessageStrip
+                    text="UPSERT: Updates existing records or inserts new ones. REPLACE ALL: Deletes ALL records in the date range first, then inserts fresh data from SF."
+                    type="Information"
+                    showIcon="true"
+                    class="sapUiTinyMarginTop" />
+
+                <!-- Warning Message -->
+                <MessageStrip
+                    text="Large date ranges may take several minutes to complete. The sync will run in the background."
+                    type="Warning"
+                    showIcon="true"
+                    class="sapUiTinyMarginTop" />
+
+            </VBox>
+        </content>
+
+        <beginButton>
+            <Button
+                text="Start Sync"
+                type="Emphasized"
+                press="onStartWASync" />
+        </beginButton>
+
+        <endButton>
+            <Button
+                text="Cancel"
+                press="onCloseSyncWADialog" />
+        </endButton>
+    </Dialog>
+
+</core:FragmentDefinition>

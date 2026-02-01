@@ -25,9 +25,9 @@
                             <!-- Date Range -->
                             <Label text="Date Range" required="true" class="sapUiSmallMarginTop" />
                             <HBox class="sapUiSmallMarginBottom">
-                                <DatePicker value="{requestModel>/dateFrom}" placeholder="From Date" />
+                                <DatePicker value="{requestModel>/dateFrom}" valueFormat="yyyy-MM-dd" displayFormat="MMM d, yyyy" placeholder="From Date" />
                                 <Text text="to" class="sapUiTinyMarginBegin sapUiTinyMarginEnd" />
-                                <DatePicker value="{requestModel>/dateTo}" placeholder="To Date" />
+                                <DatePicker value="{requestModel>/dateTo}" valueFormat="yyyy-MM-dd" displayFormat="MMM d, yyyy" placeholder="To Date" />
                             </HBox>
 
                             <!-- Priority -->

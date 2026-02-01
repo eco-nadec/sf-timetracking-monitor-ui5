@@ -2,211 +2,190 @@
     controllerName="timeTracking.monitor.app.TimeSheet.TimeSheet"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
-    xmlns:core="sap.ui.core">
+    xmlns:core="sap.ui.core"
+    xmlns:fb="sap.ui.comp.filterbar"
+    height="100%">
 
     <Page
         title="Employee Time Tracking"
         showNavButton="true"
         navButtonPress="onNavBack"
-        showHeader="false"
-        class="timesheetPageBackground"
-        backgroundDesign="Solid">
+        enableScrolling="false"
+        class="timeSheetPage">
+
+        <headerContent>
+            <Button
+                icon="sap-icon://refresh"
+                tooltip="Refresh"
+                press="onRefresh" />
+            <Button
+                text="Sync"
+                icon="sap-icon://synchronize"
+                press="onSync"
+                type="Emphasized"
+                visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
+        </headerContent>
 
         <content>
-            <VBox class="timesheetPageContent">
+            <FlexBox
+                height="100%"
+                direction="Column"
+                class="sapUiNoContentPadding timeSheetLayout">
+                <!-- FilterBar -->
+                <fb:FilterBar
+                    id="filterBar"
+                    search="onSearchButtonPress"
+                    clear="onClearBtnPress"
+                    showClearOnFB="true"
+                    showGoOnFB="true">
+                    <fb:filterGroupItems>
+                        <!-- Employee Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="Employee"
+                            label="Employee"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <Input
+                                    id="idEmployeeInput"
+                                    placeholder="Select employee..."
+                                    value="{timesheet>/employeeFilterDisplay}"
+                                    showValueHelp="true"
+                                    valueHelpRequest="onEmployeeValueHelpRequest" />
+                            </fb:control>
+                        </fb:FilterGroupItem>
 
-                <!-- Page Title Header -->
-                <HBox class="timesheetPageHeader" alignItems="Center" justifyContent="SpaceBetween">
-                    <HBox alignItems="Center">
-                        <core:Icon src="sap-icon://navigation-left-arrow" color="#1e293b" class="timesheetBackIcon" press="onNavBack" />
-                        <Title text="Employee Time Tracking" class="timesheetPageTitle" level="H2" />
-                    </HBox>
-                    <HBox alignItems="Center">
-                        <Button
-                            icon="sap-icon://refresh"
-                            tooltip="Refresh"
-                            type="Transparent"
-                            press="onRefresh"
-                            class="sapUiTinyMarginEnd" />
-                        <Button
-                            text="Sync"
-                            icon="sap-icon://synchronize"
-                            type="Transparent"
-                            press="onSync"
-                            visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
-                    </HBox>
-                </HBox>
+                        <!-- Date From Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="DateFrom"
+                            label="Date From"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <DatePicker
+                                    id="idDateFromInput"
+                                    displayFormat="yyyy-MM-dd"
+                                    valueFormat="yyyy-MM-dd"
+                                    placeholder="Select Date From" />
+                            </fb:control>
+                        </fb:FilterGroupItem>
 
-                <!-- Filter Bar -->
-                <HBox wrap="Wrap" alignItems="End" class="sapUiMediumMarginBottom sapUiSmallMarginTop">
-                    <!-- Employee Filter -->
-                    <VBox class="sapUiSmallMarginEnd">
-                        <Label text="Employee" design="Bold" class="sapUiSmallMarginBottom" />
-                        <Input
-                            id="employeeFilter"
-                            width="200px"
-                            value="{timesheet>/employeeFilterDisplay}"
-                            showValueHelp="true"
-                            valueHelpRequest="onEmployeeValueHelpRequest"
-                            placeholder="Select employee..." />
-                    </VBox>
+                        <!-- Date To Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="DateTo"
+                            label="Date To"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <DatePicker
+                                    id="idDateToInput"
+                                    displayFormat="yyyy-MM-dd"
+                                    valueFormat="yyyy-MM-dd"
+                                    placeholder="Select Date To" />
+                            </fb:control>
+                        </fb:FilterGroupItem>
 
-                    <!-- Date Range Filter -->
-                    <VBox class="sapUiSmallMarginEnd">
-                        <Label text="From Date" design="Bold" class="sapUiSmallMarginBottom" />
-                        <DatePicker
-                            id="dateFromFilter"
-                            width="150px"
-                            placeholder="Start date"
-                            displayFormat="MMM d, yyyy"
-                            valueFormat="yyyy-MM-dd"
-                            change="onDateFilterChange" />
-                    </VBox>
+                        <!-- Pairing Status Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="PairingStatus"
+                            label="Pairing Status"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <Select id="idPairingStatusSelect">
+                                    <core:Item key="ALL" text="All" />
+                                    <core:Item key="PAIRED" text="Paired" />
+                                    <core:Item key="UNPAIRED" text="Unpaired" />
+                                </Select>
+                            </fb:control>
+                        </fb:FilterGroupItem>
 
-                    <VBox class="sapUiSmallMarginEnd">
-                        <Label text="To Date" design="Bold" class="sapUiSmallMarginBottom" />
-                        <DatePicker
-                            id="dateToFilter"
-                            width="150px"
-                            placeholder="End date"
-                            displayFormat="MMM d, yyyy"
-                            valueFormat="yyyy-MM-dd"
-                            change="onDateFilterChange" />
-                    </VBox>
+                        <!-- Validation Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="Validation"
+                            label="Validation"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <Select id="idValidationSelect">
+                                    <core:Item key="ALL" text="All" />
+                                    <core:Item key="VALID" text="Valid" />
+                                    <core:Item key="HAS_ISSUES" text="Has Issues" />
+                                </Select>
+                            </fb:control>
+                        </fb:FilterGroupItem>
+                    </fb:filterGroupItems>
+                </fb:FilterBar>
 
-                    <!-- Pairing Status Filter -->
-                    <VBox class="sapUiSmallMarginEnd">
-                        <Label text="Pairing Status" design="Bold" class="sapUiSmallMarginBottom" />
-                        <Select
-                            id="pairingStatusFilter"
-                            width="150px"
-                            change="onFilterChange">
-                            <core:Item key="ALL" text="All" />
-                            <core:Item key="PAIRED" text="Paired" />
-                            <core:Item key="UNPAIRED" text="Unpaired" />
-                        </Select>
-                    </VBox>
+                <!-- Results Count -->
+                <Toolbar>
+                    <Title text="{timesheet>/resultsCountText}" level="H2" />
+                </Toolbar>
 
-                    <!-- Validation Status Filter -->
-                    <VBox class="sapUiSmallMarginEnd">
-                        <Label text="Validation" design="Bold" class="sapUiSmallMarginBottom" />
-                        <Select
-                            id="validationFilter"
-                            width="150px"
-                            change="onFilterChange">
-                            <core:Item key="ALL" text="All" />
-                            <core:Item key="VALID" text="Valid" />
-                            <core:Item key="HAS_ISSUES" text="Has Issues" />
-                        </Select>
-                    </VBox>
-
-                    <!-- Clear Filters Button -->
-                    <VBox>
-                        <Label text=" " class="sapUiSmallMarginBottom" />
-                        <Button
-                            id="clearAllFiltersBtn"
-                            text="Clear Filters"
-                            icon="sap-icon://clear-filter"
-                            type="Transparent"
-                            press="onClearAllFilters"
-                            tooltip="Clear all filters" />
-                    </VBox>
-                </HBox>
-
-                <!-- Results Summary with Paging -->
-                <HBox class="timesheetSummaryBar" alignItems="Center" justifyContent="SpaceBetween">
-                    <Text id="resultsCount" text="{timesheet>/resultsCountText}" class="timesheetResultsText" />
-                    <HBox alignItems="Center" class="timesheetPagingControls">
-                        <Button
-                            id="prevPageBtn"
-                            icon="sap-icon://navigation-left-arrow"
-                            type="Transparent"
-                            press="onPrevPage"
-                            enabled="{timesheet>/canGoPrevious}"
-                            class="timesheetPagingBtn" />
-                        <Text id="pageInfo" text="{timesheet>/pageInfoText}" class="timesheetPageInfo" />
-                        <Button
-                            id="nextPageBtn"
-                            icon="sap-icon://navigation-right-arrow"
-                            type="Transparent"
-                            press="onNextPage"
-                            enabled="{timesheet>/canGoNext}"
-                            class="timesheetPagingBtn" />
-                        <Select
-                            id="pageSizeSelect"
-                            selectedKey="{timesheet>/pageSize}"
-                            change="onPageSizeChange"
-                            class="timesheetPageSizeSelect">
-                            <core:Item key="20" text="20 per page" />
-                            <core:Item key="50" text="50 per page" />
-                            <core:Item key="100" text="100 per page" />
-                        </Select>
-                    </HBox>
-                </HBox>
-
-                <!-- Table Card -->
-                <VBox class="timesheetTableCard">
+                <!-- Table with ScrollContainer -->
+                <ScrollContainer
+                    id="tableScrollContainer"
+                    height="calc(100vh - 380px)"
+                    width="100%"
+                    horizontal="true"
+                    vertical="true"
+                    class="tableScrollArea">
                     <Table
                         id="timeTrackingTable"
                         items="{timesheet>/timeTrackingRecords}"
-                        growing="true"
-                        growingThreshold="20"
                         mode="SingleSelectMaster"
                         noDataText="No time tracking records found. Please sync with SuccessFactors."
                         busyIndicatorDelay="0"
                         busy="{timesheet>/isLoading}">
-                    <columns>
-                        <Column width="10rem">
+                        <columns>
+                        <Column width="9rem" minScreenWidth="Tablet" demandPopin="true">
                             <Text text="Date" />
                         </Column>
-                        <Column width="15rem">
+                        <Column width="12rem" minScreenWidth="Desktop" demandPopin="true">
                             <Text text="Employee" />
                         </Column>
-                        <Column width="10rem">
+                        <Column width="9rem" minScreenWidth="Tablet" demandPopin="true">
                             <Text text="Check-In" />
                         </Column>
-                        <Column width="10rem">
+                        <Column width="9rem" minScreenWidth="Tablet" demandPopin="true">
                             <Text text="Check-Out" />
                         </Column>
-                        <Column width="8rem">
+                        <Column width="7rem" minScreenWidth="Desktop" demandPopin="true" hAlign="End">
                             <Text text="Hours" />
                         </Column>
-                        <Column width="10rem">
+                        <Column width="8rem" minScreenWidth="Desktop" demandPopin="true">
                             <Text text="Status" />
                         </Column>
-                        <Column width="10rem">
+                        <Column width="9rem" minScreenWidth="Desktop" demandPopin="true">
                             <Text text="Validation" />
                         </Column>
-                        <Column width="10rem">
+                        <Column width="9rem">
                             <Text text="Actions" />
                         </Column>
-                        <Column width="10rem">
+                        <Column width="10rem" minScreenWidth="Desktop" demandPopin="true">
                             <Text text="Check-In Source" />
                         </Column>
-                        <Column width="9rem">
+                        <Column width="9rem" minScreenWidth="Desktop" demandPopin="true">
                             <Text text="Check-In Batch" />
                         </Column>
-                        <Column width="10rem">
+                        <Column width="10rem" minScreenWidth="Desktop" demandPopin="true">
                             <Text text="Check-Out Source" />
                         </Column>
-                        <Column width="9rem">
+                        <Column width="9rem" minScreenWidth="Desktop" demandPopin="true">
                             <Text text="Check-Out Batch" />
                         </Column>
                     </columns>
                     <items>
-                        <ColumnListItem>
+                        <ColumnListItem type="Active">
                             <cells>
                                 <Text text="{
                                     path: 'timesheet>eventDate',
                                     formatter: '.formatDate'
                                 }" />
                                 <VBox>
-                                    <Text text="{timesheet>employeeName}" />
-                                    <Text text="ID: {timesheet>employeeId}" class="sapUiTinyMarginTop">
-                                        <customData>
-                                            <core:CustomData key="style" value="font-size: 0.875rem; color: #6a6d70;" />
-                                        </customData>
-                                    </Text>
+                                    <ObjectIdentifier
+                                        title="{timesheet>employeeName}"
+                                        text="ID: {timesheet>employeeId}" />
                                 </VBox>
                                 <VBox>
                                     <Text text="{
@@ -234,10 +213,12 @@
                                         }"
                                         class="sapUiTinyMarginTop" />
                                 </VBox>
-                                <Text text="{
-                                    path: 'timesheet>totalHoursWorked',
-                                    formatter: '.formatHours'
-                                } hrs" />
+                                <ObjectNumber
+                                    number="{
+                                        path: 'timesheet>totalHoursWorked',
+                                        formatter: '.formatHours'
+                                    }"
+                                    unit="hrs" />
                                 <ObjectStatus
                                     text="{
                                         path: 'timesheet>isPaired',
@@ -300,9 +281,33 @@
                         </ColumnListItem>
                     </items>
                 </Table>
-                </VBox>
+            </ScrollContainer>
 
-            </VBox>
+            <!-- Pagination Toolbar -->
+            <Toolbar>
+                <ToolbarSpacer />
+                <Button
+                    icon="sap-icon://navigation-left-arrow"
+                    tooltip="Previous Page"
+                    press="onPrevPage"
+                    enabled="{timesheet>/canGoPrevious}" />
+                <Text text="{timesheet>/pageInfoText}" class="sapUiSmallMarginBeginEnd" />
+                <Button
+                    icon="sap-icon://navigation-right-arrow"
+                    tooltip="Next Page"
+                    press="onNextPage"
+                    enabled="{timesheet>/canGoNext}" />
+                <Select
+                    selectedKey="{timesheet>/pageSize}"
+                    width="130px"
+                    change="onPageSizeChange">
+                    <core:Item key="20" text="20 per page" />
+                    <core:Item key="50" text="50 per page" />
+                    <core:Item key="100" text="100 per page" />
+                </Select>
+                <ToolbarSpacer />
+            </Toolbar>
+        </FlexBox>
         </content>
     </Page>
 </mvc:View>

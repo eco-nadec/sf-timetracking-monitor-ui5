@@ -4,6 +4,7 @@ import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
 import Table from "sap/m/Table";
 import Event from "sap/ui/base/Event";
+import { API_ENDPOINTS } from "../../shared/constants";
 
 interface DeleteTimesheetModel {
     searchEmployeeId: string;
@@ -12,6 +13,7 @@ interface DeleteTimesheetModel {
     timesheets: any[];
     selectedCount: number;
     searchPerformed: boolean;
+    isDeleting: boolean;
 }
 
 /**
@@ -27,7 +29,8 @@ export default class DeleteTimesheet extends BaseController {
             dateTo: "",
             timesheets: [],
             selectedCount: 0,
-            searchPerformed: false
+            searchPerformed: false,
+            isDeleting: false
         });
         this.setViewModel(model, "deleteModel");
 
@@ -65,14 +68,18 @@ export default class DeleteTimesheet extends BaseController {
         try {
             this.setBusy(true);
 
-            // Build filter query
+            // Build filter query for EmployeeTimeTracking records
+            // These have both check-in and check-out IDs needed for CPI deletion
             let filterQuery = `eventDate ge ${dateFrom} and eventDate le ${dateTo}`;
             if (employeeId) {
-                filterQuery += ` and workAssignmentId eq '${employeeId}'`;
+                filterQuery += ` and employeeId eq '${employeeId}'`;
             }
 
-            // Call OData service
-            const response = await fetch(`/odata/v4/timetracking/SFTimeEvents?$filter=${filterQuery}&$orderby=eventDate desc,timestampUTC desc`);
+            // Call OData service to get employee tracking records
+            // These records contain checkInSFEventId and checkOutSFEventId
+            const response = await fetch(
+                `/odata/v4/timetracking/EmployeeTimeTracking?$filter=${filterQuery}&$orderby=eventDate desc`
+            );
 
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
@@ -80,7 +87,13 @@ export default class DeleteTimesheet extends BaseController {
 
             const data = await response.json();
 
-            model.setProperty("/timesheets", data.value || []);
+            // Filter to only show records that have SF event IDs
+            // (These can be deleted via CPI)
+            const recordsWithSFIds = (data.value || []).filter((record: any) =>
+                record.checkInSFEventId || record.checkOutSFEventId
+            );
+
+            model.setProperty("/timesheets", recordsWithSFIds);
             model.setProperty("/searchPerformed", true);
             model.setProperty("/selectedCount", 0);
 
@@ -90,7 +103,13 @@ export default class DeleteTimesheet extends BaseController {
                 table.removeSelections();
             }
 
-            MessageToast.show(`Found ${data.value?.length || 0} timesheet record(s)`);
+            if (recordsWithSFIds.length === 0 && data.value?.length > 0) {
+                MessageBox.information(
+                    `Found ${data.value.length} timesheet record(s), but none have SF Event IDs required for deletion.`
+                );
+            } else {
+                MessageToast.show(`Found ${recordsWithSFIds.length} timesheet record(s) that can be deleted`);
+            }
 
         } catch (error: any) {
             console.error("[DeleteTimesheet] Search failed:", error);
@@ -130,38 +149,107 @@ export default class DeleteTimesheet extends BaseController {
     }
 
     private async performDelete(items: any[]): Promise<void> {
+        const model = this.getViewModel("deleteModel");
+
         try {
+            model.setProperty("/isDeleting", true);
             this.setBusy(true);
 
-            const deletePromises = items.map(item => {
+            // Collect SF Event IDs (externalCodes) from selected items
+            const externalCodes: string[] = [];
+
+            for (const item of items) {
                 const context = item.getBindingContext("deleteModel");
                 const record = context?.getObject();
-                const id = record?.ID;
 
-                if (!id) {
-                    console.warn("[DeleteTimesheet] No ID found for item");
-                    return Promise.resolve();
+                if (!record) {
+                    console.warn("[DeleteTimesheet] No record found for item");
+                    continue;
                 }
 
-                return fetch(`/odata/v4/timetracking/SFTimeEvents(${id})`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                });
+                // Add check-in SF Event ID (if exists)
+                if (record.checkInSFEventId) {
+                    externalCodes.push(record.checkInSFEventId);
+                }
+
+                // Add check-out SF Event ID (if exists and different from check-in)
+                if (record.checkOutSFEventId && record.checkOutSFEventId !== record.checkInSFEventId) {
+                    externalCodes.push(record.checkOutSFEventId);
+                }
+            }
+
+            if (externalCodes.length === 0) {
+                MessageBox.warning("No valid records to delete. Records must have SF Event IDs.");
+                return;
+            }
+
+            console.log("[DeleteTimesheet] Calling backend to delete timesheets with externalCodes:", externalCodes);
+
+            // Call backend OData action (which calls CPI)
+            const response = await fetch(`${API_ENDPOINTS.TIMETRACKING}/deleteTimesheetBatch`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ externalCodes })
             });
 
-            await Promise.all(deletePromises);
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`Backend request failed: ${response.status} - ${errorText}`);
+            }
 
-            MessageToast.show(`${items.length} timesheet record(s) deleted successfully`);
+            const result = await response.json();
 
-            // Refresh search results
-            await this.onSearch();
+            if (result.success) {
+                const successMessage = result.message || `Successfully deleted ${result.deletedCount || externalCodes.length} timesheet event(s)`;
+
+                MessageBox.success(
+                    successMessage,
+                    {
+                        onClose: () => {
+                            // Refresh search results after user closes success dialog
+                            this.onSearch();
+                        }
+                    }
+                );
+            } else if (result.status === "rate_limited") {
+                // Handle rate limit - show warning with retry time
+                MessageBox.warning(
+                    result.message || `Please wait ${result.retryAfterSeconds || 60} seconds before trying again.`,
+                    {
+                        title: "Rate Limited"
+                    }
+                );
+            } else {
+                // Build error details if there are failed events
+                let errorDetails = "";
+                if (result.failedTimeEvents && result.failedTimeEvents.length > 0) {
+                    errorDetails = "Failed events:\n" + result.failedTimeEvents
+                        .map((e: any) => `- ${e.externalCode}: ${e.error || "Unknown error"}`)
+                        .join("\n");
+                }
+
+                MessageBox.error(
+                    `Delete failed: ${result.message || "Unknown error occurred"}`,
+                    {
+                        title: "Deletion Failed",
+                        details: errorDetails || undefined
+                    }
+                );
+            }
 
         } catch (error: any) {
             console.error("[DeleteTimesheet] Delete failed:", error);
-            MessageBox.error(`Delete failed: ${error.message}`);
+            MessageBox.error(
+                `Delete operation failed: ${error.message}`,
+                {
+                    title: "Error",
+                    details: error.stack
+                }
+            );
         } finally {
+            model.setProperty("/isDeleting", false);
             this.setBusy(false);
         }
     }

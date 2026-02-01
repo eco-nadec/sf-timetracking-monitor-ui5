@@ -488,222 +488,33 @@
 }
 
 /* =============================================================================
-   TIMESHEET PAGE - SURVEY SOLUTION STYLE
+   TIMESHEET PAGE - TABLE SCROLLING LAYOUT
    ============================================================================= */
 
-/* TimeSheet Page Background */
-.timesheetPageBackground.sapMPage {
-  background: linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%) !important;
-}
-
-.timesheetPageBackground .sapMPageBgSolid {
-  background: transparent !important;
-}
-
-/* Page Title Header */
-.timesheetPageHeader {
-  background: linear-gradient(180deg, #e8ecf1 0%, #dfe4eb 100%) !important;
-  padding: 0.75rem 1.5rem !important;
-  margin: -1.5rem -1.5rem 1.25rem -1.5rem !important;
-  border-bottom: 1px solid #c4cdd8 !important;
-  width: calc(100% + 3rem) !important;
-}
-
-.timesheetPageHeader .timesheetPageTitle,
-.timesheetPageTitle.sapMTitle {
-  color: #1e293b !important;
-  font-size: 1rem !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.01em !important;
-}
-
-.timesheetBackIcon {
-  cursor: pointer !important;
-  margin-right: 0.75rem !important;
-  font-size: 1.125rem !important;
-}
-
-.timesheetBackIcon:hover {
-  opacity: 0.7 !important;
-}
-
-/* Content Container */
-.timesheetPageContent {
-  padding: 1.5rem !important;
-  max-width: 1600px !important;
-  margin: 0 auto !important;
-}
-
-/* Filter Input Styling */
-.timesheetPageContent .sapMInputBase .sapMInputBaseContentWrapper {
-  border: 1px solid #d1d5db !important;
-  border-radius: 6px !important;
-  background: #f8fafc !important;
-  height: 2.5rem !important;
-}
-
-.timesheetPageContent .sapMInputBase .sapMInputBaseInner {
-  background: transparent !important;
-  border: none !important;
-  height: 2.5rem !important;
-  min-height: 2.5rem !important;
-  line-height: 2.5rem !important;
-  font-size: 0.875rem !important;
-}
-
-.timesheetPageContent .sapMInputBase:focus-within .sapMInputBaseContentWrapper {
-  border-color: #0854a0 !important;
-  box-shadow: 0 0 0 2px rgba(8, 84, 160, 0.15) !important;
-}
-
-/* Select Styling */
-.timesheetPageContent .sapMSlt {
-  border: 1px solid #d1d5db !important;
-  border-radius: 6px !important;
-  background: #f8fafc !important;
-  height: 2.5rem !important;
-  min-height: 2.5rem !important;
-}
-
-.timesheetPageContent .sapMSltLabel,
-.timesheetPageContent .sapMSltArrow {
-  background: transparent !important;
-  border: none !important;
+/* Main FlexBox layout container */
+.timeSheetLayout {
+  display: flex !important;
+  flex-direction: column !important;
   height: 100% !important;
-  line-height: 2.5rem !important;
-  font-size: 0.875rem !important;
-}
-
-.timesheetPageContent .sapMSlt:focus-within {
-  border-color: #0854a0 !important;
-  box-shadow: 0 0 0 2px rgba(8, 84, 160, 0.15) !important;
-}
-
-/* DatePicker Styling */
-.timesheetPageContent .sapMDatePicker .sapMInputBaseContentWrapper {
-  border: 1px solid #d1d5db !important;
-  border-radius: 6px !important;
-  background: #f8fafc !important;
-  height: 2.5rem !important;
-}
-
-.timesheetPageContent .sapMDatePicker .sapMInputBaseInner {
-  background: transparent !important;
-  border: none !important;
-  height: 2.5rem !important;
-  line-height: 2.5rem !important;
-  font-size: 0.875rem !important;
-}
-
-.timesheetPageContent .sapMDatePicker:focus-within .sapMInputBaseContentWrapper {
-  border-color: #0854a0 !important;
-  box-shadow: 0 0 0 2px rgba(8, 84, 160, 0.1) !important;
-}
-
-/* Label Styling */
-.timesheetPageContent .sapMLabel[design="Bold"] {
-  color: #475569 !important;
-  font-size: 0.75rem !important;
-  font-weight: 600 !important;
-  text-transform: none !important;
-  letter-spacing: 0.01em !important;
-}
-
-/* Summary Bar */
-.timesheetSummaryBar {
-  padding: 0.5rem 0 !important;
-  margin-bottom: 0.75rem !important;
-}
-
-.timesheetResultsText {
-  color: #374151 !important;
-  font-weight: 600 !important;
-  font-size: 0.9375rem !important;
-}
-
-/* Paging Controls */
-.timesheetPagingControls {
-  gap: 0.5rem !important;
-}
-
-.timesheetPagingBtn {
-  min-width: 36px !important;
-}
-
-.timesheetPagingBtn .sapMBtnInner {
-  background: #f5f7fa !important;
-  border: 1px solid #e5e7eb !important;
-  border-radius: 6px !important;
-  min-width: 36px !important;
-  height: 32px !important;
-}
-
-.timesheetPagingBtn .sapMBtnIcon {
-  color: #374151 !important;
-  font-size: 0.875rem !important;
-}
-
-.timesheetPagingBtn:hover .sapMBtnInner {
-  background: #e5e7eb !important;
-}
-
-.timesheetPagingBtn[aria-disabled="true"] .sapMBtnInner {
-  opacity: 0.5 !important;
-}
-
-.timesheetPageInfo {
-  color: #374151 !important;
-  font-size: 0.875rem !important;
-  font-weight: 500 !important;
-  padding: 0 0.5rem !important;
-}
-
-.timesheetPageSizeSelect {
-  min-width: 120px !important;
-}
-
-.timesheetPageSizeSelect .sapMSltLabel {
-  background: #f5f7fa !important;
-  border: 1px solid #e5e7eb !important;
-  border-radius: 6px !important;
-  font-size: 0.8125rem !important;
-}
-
-/* Table Card */
-.timesheetTableCard {
-  background: #ffffff !important;
-  border-radius: 12px !important;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06) !important;
-  border: 1px solid rgba(0, 0, 0, 0.05) !important;
   overflow: hidden !important;
 }
 
-/* Table Styling */
-.timesheetTableCard .sapMTable {
-  background: transparent !important;
+/* Table scroll area with viewport-based height */
+.tableScrollArea {
+  min-height: 300px !important;
+  max-height: calc(100vh - 380px) !important;
+  overflow: auto !important;
 }
 
-.timesheetTableCard .sapMListTblHeaderCell {
-  background: linear-gradient(135deg, rgba(8, 84, 160, 0.06) 0%, rgba(8, 84, 160, 0.02) 100%) !important;
-  border-bottom: 2px solid #0854a0 !important;
-  color: #1e293b !important;
-  font-weight: 600 !important;
-  font-size: 0.8125rem !important;
-  padding: 0.875rem 0.75rem !important;
+/* Ensure table inside ScrollContainer displays properly */
+.tableScrollArea .sapMList {
+  min-width: 100%;
 }
 
-.timesheetTableCard .sapMListTbl tbody tr {
-  border-bottom: 1px solid #e2e8f0 !important;
-  transition: background-color 0.15s ease !important;
-}
-
-.timesheetTableCard .sapMListTbl tbody tr:hover {
-  background: rgba(8, 84, 160, 0.02) !important;
-}
-
-.timesheetTableCard .sapMListTblCell {
-  padding: 0.75rem 0.75rem !important;
-  vertical-align: middle !important;
+/* Keep pagination toolbar styled */
+.timeSheetLayout > .sapMTB:last-child {
+  border-top: 1px solid #e5e5e5;
+  background: #fafafa;
 }
 
 /* =============================================================================

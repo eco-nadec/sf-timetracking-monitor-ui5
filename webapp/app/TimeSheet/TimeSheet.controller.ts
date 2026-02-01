@@ -9,13 +9,20 @@ import StandardListItem from "sap/m/StandardListItem";
 import Filter from "sap/ui/model/Filter";
 import FilterOperator from "sap/ui/model/FilterOperator";
 
+interface UniqueEmployee {
+    employeeId: string;
+    employeeName: string;
+}
+
 interface TimeSheetModel {
     timeTrackingRecords: EmployeeTimeTracking[];
     allTimeTrackingRecords: EmployeeTimeTracking[];
     filteredRecords: EmployeeTimeTracking[];
+    uniqueEmployees: UniqueEmployee[];
     isLoading: boolean;
     selectedRecord: EmployeeTimeTracking | null;
     selectedEvents: SFTimeEvent[];
+    validationIssues: string;
     employeeFilterDisplay: string;
     employeeFilterValue: string;
     resultsCountText: string;
@@ -41,9 +48,11 @@ export default class TimeSheetController extends BaseController {
             timeTrackingRecords: [],
             allTimeTrackingRecords: [],
             filteredRecords: [],
+            uniqueEmployees: [],
             isLoading: false,
             selectedRecord: null,
             selectedEvents: [],
+            validationIssues: "",
             employeeFilterDisplay: "",
             employeeFilterValue: "",
             resultsCountText: "Loading records...",
@@ -131,6 +140,20 @@ export default class TimeSheetController extends BaseController {
                 model.setProperty("/allTimeTrackingRecords", result.data);
                 model.setProperty("/filteredRecords", result.data);
                 model.setProperty("/currentPage", 1);
+
+                // Extract unique employees
+                const employeeMap = new Map<string, string>();
+                result.data.forEach(record => {
+                    if (record.employeeId && record.employeeName) {
+                        employeeMap.set(record.employeeId, record.employeeName);
+                    }
+                });
+                const uniqueEmployees = Array.from(employeeMap.entries()).map(([id, name]) => ({
+                    employeeId: id,
+                    employeeName: name
+                }));
+                model.setProperty("/uniqueEmployees", uniqueEmployees);
+
                 this.updatePagination();
             } else {
                 console.warn("[TimeSheet] Failed to load data:", result);
@@ -166,6 +189,10 @@ export default class TimeSheetController extends BaseController {
                 model.setProperty("/selectedRecord", record);
                 model.setProperty("/selectedEvents", eventsResult.data);
 
+                // Generate validation issues text
+                const validationIssues = this.generateValidationIssues(record, eventsResult.data);
+                model.setProperty("/validationIssues", validationIssues);
+
                 // Load dialog if not already loaded
                 if (!this.detailsDialog) {
                     this.detailsDialog = await Fragment.load({
@@ -186,6 +213,59 @@ export default class TimeSheetController extends BaseController {
         } finally {
             this.setBusy(false);
         }
+    }
+
+    /**
+     * Generate validation issues description
+     */
+    private generateValidationIssues(record: EmployeeTimeTracking, events: SFTimeEvent[]): string {
+        const issues: string[] = [];
+
+        // Check for unpaired events
+        if (!record.isPaired) {
+            const checkIns = events.filter(e => e.timeEventTypeCode === 'IN');
+            const checkOuts = events.filter(e => e.timeEventTypeCode === 'OUT');
+
+            if (checkIns.length > checkOuts.length) {
+                issues.push(`Missing check-out: ${checkIns.length} check-in(s) but only ${checkOuts.length} check-out(s)`);
+            } else if (checkOuts.length > checkIns.length) {
+                issues.push(`Missing check-in: ${checkOuts.length} check-out(s) but only ${checkIns.length} check-in(s)`);
+            } else if (checkIns.length === 0 && checkOuts.length === 0) {
+                issues.push("No time events found for this date");
+            }
+        }
+
+        // Check for multiple events of same type
+        const checkIns = events.filter(e => e.timeEventTypeCode === 'IN');
+        const checkOuts = events.filter(e => e.timeEventTypeCode === 'OUT');
+
+        if (checkIns.length > 1) {
+            issues.push(`Multiple check-ins detected (${checkIns.length} events)`);
+        }
+        if (checkOuts.length > 1) {
+            issues.push(`Multiple check-outs detected (${checkOuts.length} events)`);
+        }
+
+        // Check for unusual hours
+        if (record.totalHoursWorked > 12) {
+            issues.push(`Unusually long work duration: ${record.totalHoursWorked.toFixed(2)} hours`);
+        } else if (record.totalHoursWorked < 0) {
+            issues.push(`Invalid work duration: ${record.totalHoursWorked.toFixed(2)} hours (negative)`);
+        }
+
+        // Check for events with different sources
+        const sources = new Set(events.map(e => e.creationSourceCode));
+        if (sources.size > 1) {
+            issues.push(`Events from multiple sources: ${Array.from(sources).join(', ')}`);
+        }
+
+        // Check for pending approvals
+        const pendingEvents = events.filter(e => e.approvalStatusCode !== 'APPROVED');
+        if (pendingEvents.length > 0) {
+            issues.push(`${pendingEvents.length} event(s) pending approval`);
+        }
+
+        return issues.length > 0 ? issues.join(' • ') : "No validation issues detected";
     }
 
     /**
@@ -349,8 +429,8 @@ export default class TimeSheetController extends BaseController {
         }
 
         // Date range filter
-        const dateFromPicker = this.byId("dateFromFilter") as any;
-        const dateToPicker = this.byId("dateToFilter") as any;
+        const dateFromPicker = this.byId("idDateFromInput") as any;
+        const dateToPicker = this.byId("idDateToInput") as any;
         const dateFrom = dateFromPicker?.getDateValue();
         const dateTo = dateToPicker?.getDateValue();
 
@@ -369,7 +449,7 @@ export default class TimeSheetController extends BaseController {
         }
 
         // Pairing status filter
-        const pairingFilter = this.byId("pairingStatusFilter") as any;
+        const pairingFilter = this.byId("idPairingStatusSelect") as any;
         const pairingKey = pairingFilter?.getSelectedKey();
         if (pairingKey && pairingKey !== "ALL") {
             filteredRecords = filteredRecords.filter(record => {
@@ -383,7 +463,7 @@ export default class TimeSheetController extends BaseController {
         }
 
         // Validation filter
-        const validationFilter = this.byId("validationFilter") as any;
+        const validationFilter = this.byId("idValidationSelect") as any;
         const validationKey = validationFilter?.getSelectedKey();
         if (validationKey && validationKey !== "ALL") {
             filteredRecords = filteredRecords.filter(record => {
@@ -432,23 +512,16 @@ export default class TimeSheetController extends BaseController {
     }
 
     /**
-     * Handle filter change
+     * Handle FilterBar search button press
      */
-    public onFilterChange(): void {
+    public onSearchButtonPress(): void {
         this.applyFilters();
     }
 
     /**
-     * Handle date filter change
+     * Handle FilterBar clear button press
      */
-    public onDateFilterChange(): void {
-        this.applyFilters();
-    }
-
-    /**
-     * Clear all filters
-     */
-    public onClearAllFilters(): void {
+    public onClearBtnPress(): void {
         const model = this.getViewModel("timesheet");
 
         // Clear employee filter
@@ -456,20 +529,19 @@ export default class TimeSheetController extends BaseController {
         model.setProperty("/employeeFilterValue", "");
 
         // Clear date filters
-        const dateFromPicker = this.byId("dateFromFilter") as any;
-        const dateToPicker = this.byId("dateToFilter") as any;
+        const dateFromPicker = this.byId("idDateFromInput") as any;
+        const dateToPicker = this.byId("idDateToInput") as any;
         if (dateFromPicker) dateFromPicker.setDateValue(null);
         if (dateToPicker) dateToPicker.setDateValue(null);
 
         // Clear select filters
-        const pairingFilter = this.byId("pairingStatusFilter") as any;
-        const validationFilter = this.byId("validationFilter") as any;
+        const pairingFilter = this.byId("idPairingStatusSelect") as any;
+        const validationFilter = this.byId("idValidationSelect") as any;
         if (pairingFilter) pairingFilter.setSelectedKey("ALL");
         if (validationFilter) validationFilter.setSelectedKey("ALL");
 
         // Reapply filters (will show all)
         this.applyFilters();
-        this.showMessageToast("Filters cleared");
     }
 
     /**
@@ -502,7 +574,6 @@ export default class TimeSheetController extends BaseController {
                     const selectedEmployee = context.getObject();
                     model.setProperty("/employeeFilterDisplay", selectedEmployee.employeeName);
                     model.setProperty("/employeeFilterValue", selectedEmployee.employeeId);
-                    this.applyFilters();
                 }
             },
             search: (event: any) => {

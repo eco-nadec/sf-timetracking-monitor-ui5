@@ -5,7 +5,11 @@
  */
 
 import { STORAGE_KEYS, API_ENDPOINTS } from "./constants";
-import { UserInfo, LoginResponse, ApiResponse, Statistics, SyncResult, SyncProgress, SyncBatch, SyncHistoryItem } from "./types";
+import {
+    UserInfo, LoginResponse, ApiResponse, Statistics, SyncResult, SyncProgress, SyncBatch, SyncHistoryItem,
+    DetectedConflict, ConflictDetails, ConflictDetectionBatch, ConflictResolutionResult, BatchResolutionResult,
+    WorkAssignment, EmployeeTimeTracking
+} from "./types";
 
 export class Apis {
 
@@ -163,13 +167,30 @@ export class Apis {
     }
 
     /**
-     * Sync work assignments from SuccessFactors
+     * Sync work assignments from SuccessFactors via CPI
+     * @param fromDate Start date (YYYY-MM-DD)
+     * @param toDate End date (YYYY-MM-DD)
+     * @param pageSize Records per page (default: 100)
+     * @param syncMode Sync mode: UPSERT or REPLACE_ALL
      */
-    public static async syncWorkAssignments(): Promise<ApiResponse<SyncResult>> {
+    public static async syncWorkAssignments(
+        fromDate?: string,
+        toDate?: string,
+        pageSize?: number,
+        syncMode?: string
+    ): Promise<ApiResponse<SyncResult>> {
         try {
+            const payload: any = {};
+
+            if (fromDate) payload.fromDate = fromDate;
+            if (toDate) payload.toDate = toDate;
+            if (pageSize) payload.pageSize = pageSize;
+            if (syncMode) payload.syncMode = syncMode;
+
             const response = await this.request<SyncResult>(
                 `${API_ENDPOINTS.TIMETRACKING}/syncWorkAssignments`,
-                "POST"
+                "POST",
+                payload
             );
 
             return {
@@ -180,6 +201,32 @@ export class Apis {
             return {
                 success: false,
                 message: error instanceof Error ? error.message : "Failed to sync work assignments"
+            };
+        }
+    }
+
+    /**
+     * Get work assignments from database
+     */
+    public static async getWorkAssignments(): Promise<ApiResponse<any>> {
+        try {
+            const response = await fetch(
+                `${API_ENDPOINTS.TIMETRACKING}/WorkAssignments?$orderby=startDate desc`
+            );
+
+            if (!response.ok) {
+                throw new Error(`Failed to fetch work assignments: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            return {
+                success: true,
+                data: data
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get work assignments"
             };
         }
     }
@@ -498,6 +545,318 @@ export class Apis {
             return {
                 success: false,
                 message: error instanceof Error ? error.message : "Failed to get SF time events"
+            };
+        }
+    }
+
+    // ============ Conflict Resolution APIs ============
+
+    /**
+     * Detect conflicts between Work Assignments and Timesheets
+     * @param dateFrom - Start date (YYYY-MM-DD)
+     * @param dateTo - End date (YYYY-MM-DD)
+     * @param employeeId - Optional: filter by specific employee
+     */
+    public static async detectWAConflicts(
+        dateFrom: string,
+        dateTo: string,
+        employeeId?: string
+    ): Promise<ApiResponse<{ batchId: string; batchNumber: number; conflictsFound: number; message: string }>> {
+        try {
+            const payload: any = { dateFrom, dateTo };
+            if (employeeId) payload.employeeId = employeeId;
+
+            const response = await this.request<{
+                success: boolean;
+                batchId: string;
+                batchNumber: number;
+                conflictsFound: number;
+                message: string;
+            }>(
+                `${API_ENDPOINTS.TIMETRACKING}/detectWAConflicts`,
+                "POST",
+                payload
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to detect conflicts"
+            };
+        }
+    }
+
+    /**
+     * Resolve a single conflict
+     * @param conflictId - ID of the conflict to resolve
+     */
+    public static async resolveWAConflict(conflictId: string): Promise<ApiResponse<ConflictResolutionResult>> {
+        try {
+            const response = await this.request<ConflictResolutionResult>(
+                `${API_ENDPOINTS.TIMETRACKING}/resolveWAConflict`,
+                "POST",
+                { conflictId }
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to resolve conflict"
+            };
+        }
+    }
+
+    /**
+     * Resolve multiple conflicts in batch
+     * @param conflictIds - Array of conflict IDs to resolve
+     */
+    public static async resolveWAConflictsBatch(conflictIds: string[]): Promise<ApiResponse<BatchResolutionResult>> {
+        try {
+            const response = await this.request<BatchResolutionResult>(
+                `${API_ENDPOINTS.TIMETRACKING}/resolveWAConflictsBatch`,
+                "POST",
+                { conflictIds }
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to resolve conflicts batch"
+            };
+        }
+    }
+
+    /**
+     * Skip a conflict (mark as skipped)
+     * @param conflictId - ID of the conflict to skip
+     * @param reason - Reason for skipping
+     */
+    public static async skipWAConflict(conflictId: string, reason: string): Promise<ApiResponse<{ message: string }>> {
+        try {
+            const response = await this.request<{ success: boolean; message: string }>(
+                `${API_ENDPOINTS.TIMETRACKING}/skipWAConflict`,
+                "POST",
+                { conflictId, reason }
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to skip conflict"
+            };
+        }
+    }
+
+    /**
+     * Get conflict detection progress
+     * @param batchId - Detection batch ID
+     */
+    public static async getConflictDetectionProgress(batchId: string): Promise<ApiResponse<ConflictDetectionBatch>> {
+        try {
+            const response = await this.request<ConflictDetectionBatch>(
+                `${API_ENDPOINTS.TIMETRACKING}/getConflictDetectionProgress(batchId='${batchId}')`
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get detection progress"
+            };
+        }
+    }
+
+    /**
+     * Get detected conflicts list
+     * @param filters - Optional filters
+     */
+    public static async getDetectedConflicts(filters?: {
+        batchId?: string;
+        status?: string;
+        conflictType?: string;
+        employeeId?: string;
+        limit?: number;
+    }): Promise<ApiResponse<DetectedConflict[]>> {
+        try {
+            // OData function requires all parameters - use empty string for null
+            const batchId = filters?.batchId || '';
+            const status = filters?.status || '';
+            const conflictType = filters?.conflictType || '';
+            const employeeId = filters?.employeeId || '';
+            const limit = filters?.limit || 200;
+
+            const url = `${API_ENDPOINTS.TIMETRACKING}/getDetectedConflicts(batchId='${batchId}',status='${status}',conflictType='${conflictType}',employeeId='${employeeId}',limit=${limit})`;
+
+            const response = await this.request<any>(url);
+
+            // Handle both array response and { value: [] } response
+            const data = Array.isArray(response) ? response : (response.value || []);
+
+            return {
+                success: true,
+                data: data as DetectedConflict[]
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get detected conflicts"
+            };
+        }
+    }
+
+    /**
+     * Get conflict details
+     * @param conflictId - Conflict ID
+     */
+    public static async getConflictDetails(conflictId: string): Promise<ApiResponse<ConflictDetails>> {
+        try {
+            const response = await this.request<ConflictDetails>(
+                `${API_ENDPOINTS.TIMETRACKING}/getConflictDetails(conflictId='${conflictId}')`
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get conflict details"
+            };
+        }
+    }
+
+    /**
+     * Get conflict detection history
+     * @param limit - Number of records to return
+     */
+    public static async getConflictDetectionHistory(limit: number = 20): Promise<ApiResponse<ConflictDetectionBatch[]>> {
+        try {
+            const response = await this.request<any>(
+                `${API_ENDPOINTS.TIMETRACKING}/getConflictDetectionHistory(limit=${limit})`
+            );
+
+            // Handle both array response and { value: [] } response
+            const data = Array.isArray(response) ? response : (response.value || []);
+
+            return {
+                success: true,
+                data: data as ConflictDetectionBatch[]
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get detection history"
+            };
+        }
+    }
+
+    // ============ Conflict Detection Preview APIs ============
+
+    /**
+     * Get work assignments for a specific period (for preview)
+     * @param fromDate - Start date (YYYY-MM-DD)
+     * @param toDate - End date (YYYY-MM-DD)
+     * @param employeeId - Optional employee ID filter
+     */
+    public static async getWorkAssignmentsForPeriod(
+        fromDate: string,
+        toDate: string,
+        employeeId?: string
+    ): Promise<ApiResponse<WorkAssignment[]>> {
+        try {
+            let url = `${API_ENDPOINTS.TIMETRACKING}/WorkAssignments`;
+
+            const filterParts: string[] = [];
+            // Filter WAs that start before or during the period
+            filterParts.push(`startDate le ${toDate}`);
+            // Handle NULL endDate (ongoing assignments) - fetch all and filter client-side
+            // OData doesn't handle NULL comparisons well, so we skip endDate filter
+
+            if (employeeId) {
+                filterParts.push(`employeeId eq '${employeeId}'`);
+            }
+
+            url += `?$filter=${filterParts.join(' and ')}&$orderby=startDate desc`;
+
+            const response = await this.request<{ value: WorkAssignment[] }>(url);
+
+            // Client-side filter: WA must overlap with the selected period
+            // A WA overlaps if: startDate <= toDate AND (endDate >= fromDate OR endDate is null with startDate >= fromDate)
+            const filteredData = (response.value || []).filter((wa: WorkAssignment) => {
+                if (!wa.endDate) {
+                    // No end date - only include if startDate is within the selected period
+                    return wa.startDate >= fromDate && wa.startDate <= toDate;
+                }
+                // Has end date - check if it overlaps with the period
+                return wa.startDate <= toDate && wa.endDate >= fromDate;
+            });
+
+            return {
+                success: true,
+                data: filteredData
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get work assignments"
+            };
+        }
+    }
+
+    /**
+     * Get employee time tracking records for a specific period (for preview)
+     * @param fromDate - Start date (YYYY-MM-DD)
+     * @param toDate - End date (YYYY-MM-DD)
+     * @param employeeId - Optional employee ID filter
+     */
+    public static async getTimesheetsForPeriod(
+        fromDate: string,
+        toDate: string,
+        employeeId?: string
+    ): Promise<ApiResponse<EmployeeTimeTracking[]>> {
+        try {
+            let url = `${API_ENDPOINTS.TIMETRACKING}/EmployeeTimeTracking`;
+
+            const filterParts: string[] = [];
+            filterParts.push(`eventDate ge ${fromDate}`);
+            filterParts.push(`eventDate le ${toDate}`);
+
+            if (employeeId) {
+                filterParts.push(`employeeId eq '${employeeId}'`);
+            }
+
+            url += `?$filter=${filterParts.join(' and ')}&$orderby=eventDate desc`;
+
+            const response = await this.request<{ value: EmployeeTimeTracking[] }>(url);
+
+            return {
+                success: true,
+                data: response.value || []
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get timesheets"
             };
         }
     }

@@ -176,4 +176,37 @@ export default class MatrixSyncAPI {
             return { success: false, error: String(error) };
         }
     }
+
+    /**
+     * Post JSON time events directly to SuccessFactors
+     * This method accepts an array of time events and posts them to SF
+     *
+     * @param events - Array of time events with required fields:
+     *                 - externalId: Unique event ID
+     *                 - workAssignmentId: Employee ID
+     *                 - timeEventTypeCode: 'IN' or 'OUT'
+     *                 - timestampUTC: ISO 8601 format timestamp
+     */
+    public static async postJSONToSF(events: any[]): Promise<ApiResponse<MatrixSyncBatch>> {
+        try {
+            const url = `${this.baseURL}/postJSONToSF`;
+            const response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ events })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ error: response.statusText }));
+                throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            return { success: true, data: data };
+
+        } catch (error) {
+            console.error("[MatrixSyncAPI] postJSONToSF failed:", error);
+            return { success: false, error: String(error) };
+        }
+    }
 }

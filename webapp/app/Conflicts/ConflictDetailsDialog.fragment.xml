@@ -1,0 +1,205 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.ui.layout.form">
+
+    <Dialog
+        id="conflictDetailsDialog"
+        title="Conflict Details"
+        contentWidth="40rem"
+        contentHeight="auto">
+
+        <content>
+            <VBox class="sapUiSmallMargin">
+
+                <!-- Status Banner -->
+                <MessageStrip
+                    text="{= ${conflicts>/selectedConflict/status} === 'RESOLVED' ? 'This conflict has been resolved.' : ${conflicts>/selectedConflict/status} === 'FAILED' ? 'Resolution failed. You can retry.' : ${conflicts>/selectedConflict/status} === 'SKIPPED' ? 'This conflict was skipped.' : 'This conflict needs resolution.' }"
+                    type="{= ${conflicts>/selectedConflict/status} === 'RESOLVED' ? 'Success' : ${conflicts>/selectedConflict/status} === 'FAILED' ? 'Error' : 'Warning' }"
+                    showIcon="true"
+                    class="sapUiSmallMarginBottom" />
+
+                <!-- Employee Info -->
+                <Panel headerText="Employee Information" class="sapUiTinyMarginBottom">
+                    <HBox alignItems="Start" justifyContent="SpaceBetween" class="sapUiSmallMargin">
+                        <VBox>
+                            <Label text="Employee Name" />
+                            <Text text="{conflicts>/selectedConflict/employeeName}" class="sapUiTinyMarginTop" />
+                        </VBox>
+                        <VBox>
+                            <Label text="Employee ID" />
+                            <Text text="{conflicts>/selectedConflict/employeeId}" class="sapUiTinyMarginTop" />
+                        </VBox>
+                        <VBox>
+                            <Label text="Date" />
+                            <Text text="{conflicts>/selectedConflict/waDate}" class="sapUiTinyMarginTop" />
+                        </VBox>
+                    </HBox>
+                </Panel>
+
+                <!-- Work Assignment Details -->
+                <Panel headerText="Work Assignment" class="sapUiTinyMarginBottom">
+                    <HBox alignItems="Start" justifyContent="SpaceBetween" class="sapUiSmallMargin">
+                        <VBox>
+                            <Label text="WA ID" />
+                            <Text text="{conflicts>/selectedConflict/workAssignmentId}" class="sapUiTinyMarginTop" />
+                        </VBox>
+                        <VBox>
+                            <Label text="Start Time" />
+                            <ObjectNumber
+                                number="{conflicts>/selectedConflict/waStartTime}"
+                                state="Information"
+                                class="sapUiTinyMarginTop" />
+                        </VBox>
+                        <VBox>
+                            <Label text="End Time" />
+                            <ObjectNumber
+                                number="{conflicts>/selectedConflict/waEndTime}"
+                                state="Information"
+                                class="sapUiTinyMarginTop" />
+                        </VBox>
+                    </HBox>
+                </Panel>
+
+                <!-- Timesheet Details -->
+                <Panel headerText="Timesheet" class="sapUiTinyMarginBottom">
+                    <HBox alignItems="Start" justifyContent="SpaceBetween" class="sapUiSmallMargin">
+                        <VBox>
+                            <Label text="Check-In" />
+                            <Text text="{
+                                path: 'conflicts>/selectedConflict/checkInTime',
+                                formatter: '.formatTime'
+                            }" class="sapUiTinyMarginTop" />
+                            <Text text="ID: {conflicts>/selectedConflict/checkInSFEventId}" class="sapUiTinyMarginTop sapMTextMuted" />
+                        </VBox>
+                        <VBox>
+                            <Label text="Check-Out" />
+                            <Text text="{
+                                path: 'conflicts>/selectedConflict/checkOutTime',
+                                formatter: '.formatTime'
+                            }" class="sapUiTinyMarginTop" />
+                            <Text text="ID: {conflicts>/selectedConflict/checkOutSFEventId}" class="sapUiTinyMarginTop sapMTextMuted" />
+                        </VBox>
+                    </HBox>
+                </Panel>
+
+                <!-- Conflict Classification -->
+                <Panel headerText="Conflict Classification" class="sapUiTinyMarginBottom">
+                    <HBox alignItems="Start" justifyContent="SpaceBetween" class="sapUiSmallMargin">
+                        <VBox>
+                            <Label text="Conflict Type" />
+                            <ObjectStatus
+                                text="{
+                                    path: 'conflicts>/selectedConflict/conflictType',
+                                    formatter: '.formatConflictType'
+                                }"
+                                state="{
+                                    path: 'conflicts>/selectedConflict/conflictType',
+                                    formatter: '.formatConflictTypeState'
+                                }"
+                                class="sapUiTinyMarginTop" />
+                        </VBox>
+                        <VBox>
+                            <Label text="Overlap Duration" />
+                            <ObjectNumber
+                                number="{conflicts>/selectedConflict/overlapMinutes}"
+                                unit="minutes"
+                                state="Warning"
+                                class="sapUiTinyMarginTop" />
+                        </VBox>
+                        <VBox>
+                            <Label text="Status" />
+                            <ObjectStatus
+                                text="{conflicts>/selectedConflict/status}"
+                                state="{
+                                    path: 'conflicts>/selectedConflict/status',
+                                    formatter: '.formatStatusState'
+                                }"
+                                icon="{
+                                    path: 'conflicts>/selectedConflict/status',
+                                    formatter: '.formatStatusIcon'
+                                }"
+                                class="sapUiTinyMarginTop" />
+                        </VBox>
+                    </HBox>
+                </Panel>
+
+                <!-- Proposed Action -->
+                <Panel headerText="Proposed Resolution" class="sapUiTinyMarginBottom">
+                    <VBox class="sapUiSmallMargin">
+                        <HBox alignItems="Center">
+                            <Label text="Action:" class="sapUiTinyMarginEnd" />
+                            <ObjectStatus
+                                text="{
+                                    path: 'conflicts>/selectedConflict/proposedAction',
+                                    formatter: '.formatProposedAction'
+                                }"
+                                state="Information" />
+                        </HBox>
+
+                        <MessageStrip
+                            text="{= ${conflicts>/selectedConflict/proposedAction} === 'DELETE_WA' ? 'The Work Assignment will be deleted from SuccessFactors.' : ${conflicts>/selectedConflict/proposedAction} === 'DELETE_TS_EVENTS' ? 'Both Check-In (C10) and Check-Out (C20) events will be cancelled.' : ${conflicts>/selectedConflict/proposedAction} === 'TRIM_CHECKOUT' ? 'Check-Out time will be adjusted to end before WA starts.' : ${conflicts>/selectedConflict/proposedAction} === 'TRIM_CHECKIN' ? 'Check-In time will be adjusted to start after WA ends.' : 'This conflict requires manual review.' }"
+                            type="{= ${conflicts>/selectedConflict/proposedAction} === 'DELETE_WA' || ${conflicts>/selectedConflict/proposedAction} === 'DELETE_TS_EVENTS' ? 'Warning' : 'Information' }"
+                            showIcon="true"
+                            class="sapUiSmallMarginTop" />
+                    </VBox>
+                </Panel>
+
+                <!-- Error Message (if failed) -->
+                <Panel
+                    headerText="Error Details"
+                    visible="{= ${conflicts>/selectedConflict/status} === 'FAILED' &amp;&amp; !!${conflicts>/selectedConflict/errorMessage} }"
+                    class="sapUiTinyMarginBottom">
+                    <MessageStrip
+                        text="{conflicts>/selectedConflict/errorMessage}"
+                        type="Error"
+                        showIcon="true"
+                        class="sapUiSmallMargin" />
+                </Panel>
+
+                <!-- CPI Response (if available) -->
+                <Panel
+                    headerText="CPI Response"
+                    visible="{= !!${conflicts>/selectedConflict/cpiResponseBody} }"
+                    expandable="true"
+                    expanded="false"
+                    class="sapUiTinyMarginBottom">
+                    <Text
+                        text="{conflicts>/selectedConflict/cpiResponseBody}"
+                        class="sapUiSmallMargin"
+                        wrapping="true" />
+                </Panel>
+
+            </VBox>
+        </content>
+
+        <beginButton>
+            <Button
+                id="resolveFromDetailsBtn"
+                text="Resolve"
+                type="Accept"
+                icon="sap-icon://accept"
+                press="onResolveFromDetails"
+                visible="{= ${conflicts>/selectedConflict/status} === 'DETECTED' || ${conflicts>/selectedConflict/status} === 'FAILED' }" />
+        </beginButton>
+
+        <buttons>
+            <Button
+                id="skipFromDetailsBtn"
+                text="Skip"
+                type="Reject"
+                icon="sap-icon://decline"
+                press="onSkipFromDetails"
+                visible="{= ${conflicts>/selectedConflict/status} === 'DETECTED' }" />
+        </buttons>
+
+        <endButton>
+            <Button
+                id="closeDetailsBtn"
+                text="Close"
+                press="onCloseDetailsDialog" />
+        </endButton>
+    </Dialog>
+
+</core:FragmentDefinition>

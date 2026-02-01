@@ -1,37 +1,260 @@
 <mvc:View
     controllerName="timeTracking.monitor.app.WorkAssignment.WorkAssignment"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:fb="sap.ui.comp.filterbar"
+    height="100%">
 
     <Page
-        title="Work Assignment"
+        title="Work Assignments"
         showNavButton="true"
         navButtonPress="onNavBack"
-        backgroundDesign="Solid">
+        enableScrolling="false">
 
         <headerContent>
             <Button
-                text="Sync"
+                icon="sap-icon://refresh"
+                tooltip="Refresh"
+                press="onRefresh" />
+            <Button
+                text="Sync from SF"
                 icon="sap-icon://synchronize"
-                type="Transparent"
-                press="onSync"
-                visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
+                press="onOpenSyncDialog"
+                type="Emphasized" />
         </headerContent>
 
         <content>
-            <IllustratedMessage
-                illustrationType="sapIllus-EmptyList"
-                title="Work Assignments"
-                description="Work assignment list will be displayed here after syncing with SuccessFactors."
-                class="sapUiMediumMargin">
-                <additionalContent>
+            <VBox height="100%">
+                <!-- FilterBar -->
+                <fb:FilterBar
+                    id="filterBar"
+                    search="onSearchButtonPress"
+                    clear="onClearBtnPress"
+                    showClearOnFB="true"
+                    showGoOnFB="true">
+                    <fb:filterGroupItems>
+                        <!-- Employee Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="Employee"
+                            label="Employee"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <Input
+                                    id="idEmployeeInput"
+                                    placeholder="Enter employee ID or name..."
+                                    value="{workAssignmentPage>/employeeIdFilter}" />
+                            </fb:control>
+                        </fb:FilterGroupItem>
+
+                        <!-- Status Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="Status"
+                            label="Status"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <Select
+                                    id="idStatusSelect"
+                                    selectedKey="{workAssignmentPage>/statusFilter}">
+                                    <core:Item key="" text="All Statuses" />
+                                    <core:Item key="ACTIVE" text="Active" />
+                                    <core:Item key="COMPLETED" text="Completed" />
+                                    <core:Item key="CANCELLED" text="Cancelled" />
+                                    <core:Item key="ON_HOLD" text="On Hold" />
+                                </Select>
+                            </fb:control>
+                        </fb:FilterGroupItem>
+
+                        <!-- Department Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="Department"
+                            label="Department"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <Input
+                                    id="idDepartmentInput"
+                                    placeholder="Enter department..."
+                                    value="{workAssignmentPage>/departmentFilter}" />
+                            </fb:control>
+                        </fb:FilterGroupItem>
+
+                        <!-- Start Date From Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="StartDateFrom"
+                            label="Start Date From"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <DatePicker
+                                    id="idStartDateFromInput"
+                                    displayFormat="yyyy-MM-dd"
+                                    valueFormat="yyyy-MM-dd"
+                                    value="{workAssignmentPage>/startDateFromFilter}"
+                                    placeholder="Select Start Date From" />
+                            </fb:control>
+                        </fb:FilterGroupItem>
+
+                        <!-- Start Date To Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="StartDateTo"
+                            label="Start Date To"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <DatePicker
+                                    id="idStartDateToInput"
+                                    displayFormat="yyyy-MM-dd"
+                                    valueFormat="yyyy-MM-dd"
+                                    value="{workAssignmentPage>/startDateToFilter}"
+                                    placeholder="Select Start Date To" />
+                            </fb:control>
+                        </fb:FilterGroupItem>
+                    </fb:filterGroupItems>
+                </fb:FilterBar>
+
+                <!-- Results Count -->
+                <Toolbar>
+                    <Title text="{workAssignmentPage>/resultsCountText}" level="H2" />
+                </Toolbar>
+
+                <!-- Work Assignments Table -->
+                <ScrollContainer
+                    horizontal="true"
+                    vertical="false"
+                    height="100%">
+
+                    <Table
+                        id="idWATable"
+                        items="{workAssignmentPage>/workAssignments}"
+                        mode="None"
+                        sticky="ColumnHeaders,HeaderToolbar">
+
+                        <headerToolbar>
+                            <OverflowToolbar>
+                                <Title text="Work Assignments" level="H3" />
+                            </OverflowToolbar>
+                        </headerToolbar>
+
+                        <columns>
+                            <Column width="10em">
+                                <Text text="Employee ID" />
+                            </Column>
+                            <Column width="10em">
+                                <Text text="Date" />
+                            </Column>
+                            <Column width="8em">
+                                <Text text="Start Time" />
+                            </Column>
+                            <Column width="8em">
+                                <Text text="End Time" />
+                            </Column>
+                            <Column width="8em">
+                                <Text text="Status" />
+                            </Column>
+                            <Column width="14em">
+                                <Text text="SF Assignment ID" />
+                            </Column>
+                            <Column width="10em" minScreenWidth="Desktop" demandPopin="true">
+                                <Text text="Fetched At" />
+                            </Column>
+                            <Column width="6em" hAlign="Center">
+                                <Text text="Actions" />
+                            </Column>
+                        </columns>
+
+                        <items>
+                            <ColumnListItem>
+                                <cells>
+                                    <!-- Employee ID -->
+                                    <ObjectIdentifier
+                                        title="{workAssignmentPage>employeeId}"
+                                        text="{workAssignmentPage>employeeName}" />
+
+                                    <!-- Date -->
+                                    <Text text="{
+                                        path: 'workAssignmentPage>startDate',
+                                        type: 'sap.ui.model.type.Date',
+                                        formatOptions: {
+                                            pattern: 'MMM dd, yyyy',
+                                            source: {pattern: 'yyyy-MM-dd'}
+                                        }
+                                    }" />
+
+                                    <!-- Start Time -->
+                                    <Text text="{workAssignmentPage>startTime}" />
+
+                                    <!-- End Time -->
+                                    <Text text="{workAssignmentPage>endTime}" />
+
+                                    <!-- Status -->
+                                    <ObjectStatus
+                                        text="{workAssignmentPage>status_ID}"
+                                        state="{
+                                            path: 'workAssignmentPage>status_ID',
+                                            formatter: '.formatStatusState'
+                                        }" />
+
+                                    <!-- SF Assignment ID -->
+                                    <Text text="{workAssignmentPage>sfAssignmentId}" wrapping="false" />
+
+                                    <!-- Fetched At -->
+                                    <Text text="{
+                                        path: 'workAssignmentPage>sfFetchedAt',
+                                        type: 'sap.ui.model.type.DateTime',
+                                        formatOptions: {pattern: 'MMM dd HH:mm'}
+                                    }" />
+
+                                    <!-- Actions -->
+                                    <HBox justifyContent="Center">
+                                        <Button
+                                            icon="sap-icon://detail-view"
+                                            type="Transparent"
+                                            press="onViewDetails"
+                                            tooltip="View Details" />
+                                    </HBox>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+
+                    </Table>
+                </ScrollContainer>
+
+                <!-- Pagination Toolbar -->
+                <OverflowToolbar>
+                    <ToolbarSpacer />
                     <Button
-                        text="Sync Work Assignments"
-                        type="Emphasized"
-                        press="onSync"
-                        visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
-                </additionalContent>
-            </IllustratedMessage>
+                        text="Previous"
+                        icon="sap-icon://navigation-left-arrow"
+                        enabled="{workAssignmentPage>/canGoPrevious}"
+                        press="onPrevPage" />
+                    <Text
+                        text="{workAssignmentPage>/pageInfoText}"
+                        class="sapUiSmallMarginBeginEnd" />
+                    <Button
+                        text="Next"
+                        icon="sap-icon://navigation-right-arrow"
+                        iconFirst="false"
+                        enabled="{workAssignmentPage>/canGoNext}"
+                        press="onNextPage" />
+                    <ToolbarSeparator />
+                    <Label text="Items per page:" class="sapUiSmallMarginEnd" />
+                    <Select
+                        selectedKey="{workAssignmentPage>/pageSize}"
+                        change="onPageSizeChange"
+                        width="5rem">
+                        <items>
+                            <core:Item key="20" text="20" />
+                            <core:Item key="50" text="50" />
+                            <core:Item key="100" text="100" />
+                        </items>
+                    </Select>
+                </OverflowToolbar>
+
+            </VBox>
         </content>
     </Page>
+
 </mvc:View>
