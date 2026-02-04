@@ -8,7 +8,8 @@ import { STORAGE_KEYS, API_ENDPOINTS } from "./constants";
 import {
     UserInfo, LoginResponse, ApiResponse, Statistics, SyncResult, SyncProgress, SyncBatch, SyncHistoryItem,
     DetectedConflict, ConflictDetails, ConflictDetectionBatch, ConflictResolutionResult, BatchResolutionResult,
-    WorkAssignment, EmployeeTimeTracking
+    WorkAssignment, EmployeeTimeTracking, DirectConflict, DirectResolutionResult,
+    ParkedTimesheet, RetryParkedResult, RetryAllParkedResult
 } from "./types";
 
 export class Apis {
@@ -206,12 +207,12 @@ export class Apis {
     }
 
     /**
-     * Get work assignments from database
+     * Get work assignments / leave records from database
      */
     public static async getWorkAssignments(): Promise<ApiResponse<any>> {
         try {
             const response = await fetch(
-                `${API_ENDPOINTS.TIMETRACKING}/WorkAssignments?$orderby=startDate desc`
+                `${API_ENDPOINTS.TIMETRACKING}/WorkAssignments?$orderby=eventDate desc`
             );
 
             if (!response.ok) {
@@ -773,7 +774,7 @@ export class Apis {
     // ============ Conflict Detection Preview APIs ============
 
     /**
-     * Get work assignments for a specific period (for preview)
+     * Get work assignments / leave records for a specific period (for preview)
      * @param fromDate - Start date (YYYY-MM-DD)
      * @param toDate - End date (YYYY-MM-DD)
      * @param employeeId - Optional employee ID filter
@@ -787,33 +788,21 @@ export class Apis {
             let url = `${API_ENDPOINTS.TIMETRACKING}/WorkAssignments`;
 
             const filterParts: string[] = [];
-            // Filter WAs that start before or during the period
-            filterParts.push(`startDate le ${toDate}`);
-            // Handle NULL endDate (ongoing assignments) - fetch all and filter client-side
-            // OData doesn't handle NULL comparisons well, so we skip endDate filter
+            // Filter by eventDate within the period
+            filterParts.push(`eventDate ge ${fromDate}`);
+            filterParts.push(`eventDate le ${toDate}`);
 
             if (employeeId) {
                 filterParts.push(`employeeId eq '${employeeId}'`);
             }
 
-            url += `?$filter=${filterParts.join(' and ')}&$orderby=startDate desc`;
+            url += `?$filter=${filterParts.join(' and ')}&$orderby=eventDate desc`;
 
             const response = await this.request<{ value: WorkAssignment[] }>(url);
 
-            // Client-side filter: WA must overlap with the selected period
-            // A WA overlaps if: startDate <= toDate AND (endDate >= fromDate OR endDate is null with startDate >= fromDate)
-            const filteredData = (response.value || []).filter((wa: WorkAssignment) => {
-                if (!wa.endDate) {
-                    // No end date - only include if startDate is within the selected period
-                    return wa.startDate >= fromDate && wa.startDate <= toDate;
-                }
-                // Has end date - check if it overlaps with the period
-                return wa.startDate <= toDate && wa.endDate >= fromDate;
-            });
-
             return {
                 success: true,
-                data: filteredData
+                data: response.value || []
             };
         } catch (error) {
             return {
@@ -857,6 +846,179 @@ export class Apis {
             return {
                 success: false,
                 message: error instanceof Error ? error.message : "Failed to get timesheets"
+            };
+        }
+    }
+
+    // ============ Direct Conflict Resolution APIs (No Batch Storage) ============
+
+    /**
+     * Get conflicts directly without creating batch records
+     * Returns conflicts in-memory for immediate UI display
+     * @param dateFrom - Start date (YYYY-MM-DD)
+     * @param dateTo - End date (YYYY-MM-DD)
+     * @param employeeId - Optional: filter by specific employee
+     */
+    public static async getWAConflictsDirect(
+        dateFrom: string,
+        dateTo: string,
+        employeeId?: string
+    ): Promise<ApiResponse<DirectConflict[]>> {
+        try {
+            const empId = employeeId || '';
+            const url = `${API_ENDPOINTS.TIMETRACKING}/getWAConflictsDirect(dateFrom=${dateFrom},dateTo=${dateTo},employeeId='${empId}')`;
+
+            const response = await this.request<any>(url);
+
+            // Handle both array response and { value: [] } response
+            const data = Array.isArray(response) ? response : (response.value || []);
+
+            return {
+                success: true,
+                data: data as DirectConflict[]
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get conflicts directly"
+            };
+        }
+    }
+
+    /**
+     * Resolve conflicts directly (receives conflict details, not IDs)
+     * Executes CPI calls based on proposedAction without storing in database
+     * @param conflicts - Array of conflict objects with resolution details
+     */
+    public static async resolveWAConflictsDirect(
+        conflicts: DirectConflict[]
+    ): Promise<ApiResponse<DirectResolutionResult>> {
+        try {
+            const response = await this.request<DirectResolutionResult>(
+                `${API_ENDPOINTS.TIMETRACKING}/resolveWAConflictsDirect`,
+                "POST",
+                { conflicts }
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to resolve conflicts directly"
+            };
+        }
+    }
+
+    // ============ Parked Timesheet APIs ============
+
+    /**
+     * Get parked timesheets
+     * @param includeCompleted - Whether to include COMPLETED status records (default: false)
+     */
+    public static async getParkedTimesheets(includeCompleted: boolean = false): Promise<ApiResponse<ParkedTimesheet[]>> {
+        try {
+            let url = `${API_ENDPOINTS.TIMETRACKING}/ParkedTimesheets?$orderby=parkedAt desc`;
+
+            if (!includeCompleted) {
+                url += `&$filter=status eq 'PARKED'`;
+            }
+
+            const response = await this.request<{ value: ParkedTimesheet[] }>(url);
+
+            return {
+                success: true,
+                data: response.value || []
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get parked timesheets"
+            };
+        }
+    }
+
+    /**
+     * Get parked timesheets count (only PARKED status)
+     */
+    public static async getParkedTimesheetsCount(): Promise<ApiResponse<number>> {
+        try {
+            const url = `${API_ENDPOINTS.TIMETRACKING}/ParkedTimesheets/$count?$filter=status eq 'PARKED'`;
+
+            const response = await fetch(url, {
+                method: "GET",
+                headers: this.getHeaders()
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to get count: ${response.status}`);
+            }
+
+            const count = await response.text();
+
+            return {
+                success: true,
+                data: parseInt(count, 10) || 0
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get parked count",
+                data: 0
+            };
+        }
+    }
+
+    /**
+     * Retry a single parked timesheet
+     * @param employeeId - Employee ID
+     * @param eventDate - Event date (YYYY-MM-DD)
+     * @param checkType - Check type (In or Out)
+     */
+    public static async retryParkedTimesheet(
+        employeeId: string,
+        eventDate: string,
+        checkType: string
+    ): Promise<ApiResponse<RetryParkedResult>> {
+        try {
+            const response = await this.request<RetryParkedResult>(
+                `${API_ENDPOINTS.TIMETRACKING}/retryParkedTimesheet`,
+                "POST",
+                { employeeId, eventDate, checkType }
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to retry parked timesheet"
+            };
+        }
+    }
+
+    /**
+     * Retry all parked timesheets
+     */
+    public static async retryAllParkedTimesheets(): Promise<ApiResponse<RetryAllParkedResult>> {
+        try {
+            const response = await this.request<RetryAllParkedResult>(
+                `${API_ENDPOINTS.TIMETRACKING}/retryAllParkedTimesheets`,
+                "POST"
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to retry all parked timesheets"
             };
         }
     }

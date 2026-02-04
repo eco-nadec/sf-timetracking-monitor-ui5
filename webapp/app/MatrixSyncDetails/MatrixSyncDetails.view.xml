@@ -1,0 +1,510 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.MatrixSyncDetails.MatrixSyncDetails"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    height="100%">
+
+    <Page
+        title="Sync Batch #{details>/batchNumber} Details"
+        showNavButton="true"
+        navButtonPress="onNavBack"
+        busy="{details>/isLoading}"
+        enableScrolling="true">
+
+        <headerContent>
+            <Button
+                text="CPI Input"
+                icon="sap-icon://request"
+                type="Emphasized"
+                press="onViewCPIInput"
+                visible="{= ${details>/totalEvents} > 0 }" />
+            <Button
+                text="CPI Output"
+                icon="sap-icon://response"
+                type="Transparent"
+                press="onViewCPIOutput"
+                visible="{= ${details>/hasSuccessResponse} }" />
+            <ToolbarSpacer />
+            <Button
+                icon="sap-icon://refresh"
+                tooltip="Refresh"
+                press="onRefresh" />
+        </headerContent>
+
+        <content>
+            <!-- Batch Summary Panel -->
+            <Panel headerText="Batch Summary" class="sapUiNoMargin">
+                <l:HorizontalLayout class="sapUiSmallMargin" allowWrapping="true">
+                    <l:VerticalLayout class="sapUiMediumMarginEnd">
+                        <Label text="Status" design="Bold" />
+                        <ObjectStatus
+                            text="{details>/status}"
+                            state="{
+                                path: 'details>/status',
+                                formatter: '.formatStatusState'
+                            }" />
+                    </l:VerticalLayout>
+
+                    <l:VerticalLayout class="sapUiMediumMarginEnd">
+                        <Label text="Total Events" design="Bold" />
+                        <Text text="{details>/totalEvents}" />
+                    </l:VerticalLayout>
+
+                    <l:VerticalLayout class="sapUiMediumMarginEnd">
+                        <Label text="Succeeded" design="Bold" />
+                        <ObjectNumber
+                            number="{details>/eventsSucceeded}"
+                            state="Success" />
+                    </l:VerticalLayout>
+
+                    <l:VerticalLayout class="sapUiMediumMarginEnd">
+                        <Label text="Failed" design="Bold" />
+                        <ObjectNumber
+                            number="{details>/eventsFailed}"
+                            state="{= ${details>/eventsFailed} > 0 ? 'Error' : 'None' }" />
+                    </l:VerticalLayout>
+
+                    <l:VerticalLayout class="sapUiMediumMarginEnd">
+                        <Label text="Skipped" design="Bold" />
+                        <ObjectNumber
+                            number="{details>/eventsSkipped}"
+                            state="{= ${details>/eventsSkipped} > 0 ? 'Warning' : 'None' }" />
+                    </l:VerticalLayout>
+
+                    <l:VerticalLayout class="sapUiMediumMarginEnd">
+                        <Label text="WA Modified" design="Bold" />
+                        <ObjectNumber
+                            number="{details>/eventsTrimmed}"
+                            state="{= ${details>/eventsTrimmed} > 0 ? 'Information' : 'None' }" />
+                    </l:VerticalLayout>
+
+                    <l:VerticalLayout class="sapUiMediumMarginEnd">
+                        <Label text="Parked" design="Bold" />
+                        <ObjectNumber
+                            number="{details>/eventsParked}"
+                            state="{= ${details>/eventsParked} > 0 ? 'Warning' : 'None' }" />
+                    </l:VerticalLayout>
+
+                    <l:VerticalLayout class="sapUiMediumMarginEnd">
+                        <Label text="Started At" design="Bold" />
+                        <Text text="{
+                            path: 'details>/startedAt',
+                            formatter: '.formatDateTime'
+                        }" />
+                    </l:VerticalLayout>
+
+                    <l:VerticalLayout>
+                        <Label text="Duration" design="Bold" />
+                        <Text text="{
+                            parts: ['details>/startedAt', 'details>/completedAt'],
+                            formatter: '.formatDuration'
+                        }" />
+                    </l:VerticalLayout>
+                </l:HorizontalLayout>
+            </Panel>
+
+            <!-- Search Toolbar -->
+            <Toolbar class="sapUiSmallMarginTop">
+                <SearchField
+                    id="idEmployeeSearch"
+                    width="20rem"
+                    placeholder="Search by Employee ID..."
+                    search="onEmployeeSearch"
+                    liveChange="onEmployeeSearch" />
+                <ToolbarSpacer />
+                <Text text="{details>/filteredCountText}" />
+            </Toolbar>
+
+            <!-- IconTabBar with Success/Failed tabs -->
+            <IconTabBar
+                id="idSyncDetailsTabBar"
+                select="onTabSelect"
+                class="sapUiResponsiveContentPadding"
+                expandable="false">
+
+                <items>
+                    <!-- Success Tab -->
+                    <IconTabFilter
+                        key="success"
+                        text="Success ({details>/successCount})"
+                        icon="sap-icon://accept"
+                        iconColor="Positive">
+
+                        <Table
+                            id="idSuccessTable"
+                            items="{details>/successItems}"
+                            growing="true"
+                            growingThreshold="50"
+                            noDataText="No successful events">
+
+                            <columns>
+                                <Column width="4rem">
+                                    <Text text="#" />
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Employee ID" />
+                                </Column>
+                                <Column width="12rem">
+                                    <Text text="Date/Time" />
+                                </Column>
+                                <Column width="6rem">
+                                    <Text text="Time Type" />
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Status" />
+                                </Column>
+                                <Column width="20rem" minScreenWidth="Tablet" demandPopin="true">
+                                    <Text text="SF UUID" />
+                                </Column>
+                                <Column>
+                                    <Text text="Actions" />
+                                </Column>
+                            </columns>
+
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{details>itemSequence}" />
+                                        <Text text="{details>employeeId}" />
+                                        <Text text="{
+                                            path: 'details>eventDateTime',
+                                            formatter: '.formatEventDateTime'
+                                        }" />
+                                        <ObjectStatus
+                                            text="{details>checkType}"
+                                            state="{= ${details>checkType} === 'In' ? 'Information' : 'Warning' }" />
+                                        <ObjectStatus
+                                            text="{details>status}"
+                                            state="Success" />
+                                        <Text text="{details>sfTimeEventUUID}" />
+                                        <HBox>
+                                            <Button
+                                                text="Request"
+                                                icon="sap-icon://request"
+                                                type="Transparent"
+                                                press="onViewRequest">
+                                                <customData>
+                                                    <core:CustomData key="jsonData" value="{details>transformedPayload}" />
+                                                </customData>
+                                            </Button>
+                                            <Button
+                                                text="Response"
+                                                icon="sap-icon://response"
+                                                type="Transparent"
+                                                press="onViewResponse"
+                                                visible="{= !!${details>cpiResponseBody} }">
+                                                <customData>
+                                                    <core:CustomData key="jsonData" value="{details>cpiResponseBody}" />
+                                                </customData>
+                                            </Button>
+                                        </HBox>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </IconTabFilter>
+
+                    <!-- Failed Tab -->
+                    <IconTabFilter
+                        key="failed"
+                        text="Failed ({details>/failedCount})"
+                        icon="sap-icon://error"
+                        iconColor="Negative">
+
+                        <Table
+                            id="idFailedTable"
+                            items="{details>/failedItems}"
+                            growing="true"
+                            growingThreshold="50"
+                            noDataText="No failed events">
+
+                            <columns>
+                                <Column width="4rem">
+                                    <Text text="#" />
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Employee ID" />
+                                </Column>
+                                <Column width="12rem">
+                                    <Text text="Date/Time" />
+                                </Column>
+                                <Column width="6rem">
+                                    <Text text="Time Type" />
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Status" />
+                                </Column>
+                                <Column minScreenWidth="Tablet" demandPopin="true">
+                                    <Text text="Error Message" />
+                                </Column>
+                                <Column>
+                                    <Text text="Actions" />
+                                </Column>
+                            </columns>
+
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{details>itemSequence}" />
+                                        <Text text="{details>employeeId}" />
+                                        <Text text="{
+                                            path: 'details>eventDateTime',
+                                            formatter: '.formatEventDateTime'
+                                        }" />
+                                        <ObjectStatus
+                                            text="{details>checkType}"
+                                            state="{= ${details>checkType} === 'In' ? 'Information' : 'Warning' }" />
+                                        <ObjectStatus
+                                            text="{details>status}"
+                                            state="Error" />
+                                        <Text
+                                            text="{details>errorMessage}"
+                                            wrapping="true" />
+                                        <HBox>
+                                            <Button
+                                                text="Request"
+                                                icon="sap-icon://request"
+                                                type="Transparent"
+                                                press="onViewRequest">
+                                                <customData>
+                                                    <core:CustomData key="jsonData" value="{details>transformedPayload}" />
+                                                </customData>
+                                            </Button>
+                                            <Button
+                                                text="Response"
+                                                icon="sap-icon://response"
+                                                type="Transparent"
+                                                press="onViewResponse"
+                                                visible="{= !!${details>cpiResponseBody} }">
+                                                <customData>
+                                                    <core:CustomData key="jsonData" value="{details>cpiResponseBody}" />
+                                                </customData>
+                                            </Button>
+                                        </HBox>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </IconTabFilter>
+
+                    <!-- WA Changed (Trimmed) Tab -->
+                    <IconTabFilter
+                        key="trimmed"
+                        text="WA Changed ({details>/trimmedCount})"
+                        icon="sap-icon://edit"
+                        iconColor="Neutral">
+
+                        <Table
+                            id="idTrimmedTable"
+                            items="{details>/trimmedItems}"
+                            growing="true"
+                            growingThreshold="50"
+                            noDataText="No work assignments were modified">
+
+                            <columns>
+                                <Column width="4rem">
+                                    <Text text="#" />
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Employee ID" />
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Date" />
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Leave Type" />
+                                </Column>
+                                <Column width="12rem">
+                                    <Text text="TS Time (Check-In/Out)" />
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="WA Before" />
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="WA After" />
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Status" />
+                                </Column>
+                                <Column minScreenWidth="Tablet" demandPopin="true">
+                                    <Text text="Actions" />
+                                </Column>
+                            </columns>
+
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{details>itemSequence}" />
+                                        <Text text="{details>employeeId}" />
+                                        <Text text="{
+                                            path: 'details>eventDateTime',
+                                            formatter: '.formatEventDate'
+                                        }" />
+                                        <Text text="{details>overlappingWATimeTypeName}" />
+                                        <VBox>
+                                            <Text text="{
+                                                path: 'details>tsCheckInTime',
+                                                formatter: '.formatTimeOnly'
+                                            }" />
+                                            <Text text="{
+                                                path: 'details>tsCheckOutTime',
+                                                formatter: '.formatTimeOnly'
+                                            }" />
+                                        </VBox>
+                                        <Text text="{details>overlappingWAStartTime} - {details>overlappingWAEndTime}" />
+                                        <Text text="{
+                                            parts: ['details>waTrimmedStartTime', 'details>waTrimmedEndTime'],
+                                            formatter: '.formatWATrimmedTime'
+                                        }" />
+                                        <ObjectStatus
+                                            text="{
+                                                parts: ['details>waTrimmedStartTime', 'details>waTrimmedEndTime'],
+                                                formatter: '.formatWAActionStatus'
+                                            }"
+                                            state="Success" />
+                                        <HBox>
+                                            <Button
+                                                text="CPI Response"
+                                                icon="sap-icon://response"
+                                                type="Transparent"
+                                                press="onViewResponse"
+                                                visible="{= !!${details>waTrimCPIResponse} }">
+                                                <customData>
+                                                    <core:CustomData key="jsonData" value="{details>waTrimCPIResponse}" />
+                                                </customData>
+                                            </Button>
+                                        </HBox>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </IconTabFilter>
+
+                    <!-- Skipped Tab -->
+                    <IconTabFilter
+                        key="skipped"
+                        text="Skipped ({details>/skippedCount})"
+                        icon="sap-icon://cancel"
+                        iconColor="Critical">
+
+                        <Table
+                            id="idSkippedTable"
+                            items="{details>/skippedItems}"
+                            growing="true"
+                            growingThreshold="50"
+                            noDataText="No events were skipped">
+
+                            <columns>
+                                <Column width="4rem">
+                                    <Text text="#" />
+                                </Column>
+                                <Column width="8rem">
+                                    <Text text="Employee ID" />
+                                </Column>
+                                <Column width="12rem">
+                                    <Text text="Date/Time" />
+                                </Column>
+                                <Column width="6rem">
+                                    <Text text="Type" />
+                                </Column>
+                                <Column width="10rem">
+                                    <Text text="Leave Type" />
+                                </Column>
+                                <Column minScreenWidth="Tablet" demandPopin="true">
+                                    <Text text="Reason" />
+                                </Column>
+                            </columns>
+
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{details>itemSequence}" />
+                                        <Text text="{details>employeeId}" />
+                                        <Text text="{
+                                            path: 'details>eventDateTime',
+                                            formatter: '.formatEventDateTime'
+                                        }" />
+                                        <ObjectStatus
+                                            text="{details>checkType}"
+                                            state="{= ${details>checkType} === 'In' ? 'Information' : 'Warning' }" />
+                                        <Text text="{details>overlappingWATimeTypeName}" />
+                                        <Text
+                                            text="{details>waValidationReason}"
+                                            wrapping="true" />
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </IconTabFilter>
+
+                    <!-- Parked Tab -->
+                    <IconTabFilter
+                        key="parked"
+                        text="Parked ({details>/parkedCount})"
+                        icon="sap-icon://pending"
+                        iconColor="Critical">
+
+                        <VBox>
+                            <Table
+                                id="idParkedTable"
+                                items="{details>/parkedItems}"
+                                growing="true"
+                                growingThreshold="50"
+                                noDataText="No events were parked">
+
+                                <columns>
+                                    <Column width="4rem">
+                                        <Text text="#" />
+                                    </Column>
+                                    <Column width="8rem">
+                                        <Text text="Employee ID" />
+                                    </Column>
+                                    <Column width="12rem">
+                                        <Text text="Date/Time" />
+                                    </Column>
+                                    <Column width="6rem">
+                                        <Text text="Type" />
+                                    </Column>
+                                    <Column width="10rem">
+                                        <Text text="Leave Type" />
+                                    </Column>
+                                    <Column width="10rem">
+                                        <Text text="WA Status" />
+                                    </Column>
+                                    <Column minScreenWidth="Tablet" demandPopin="true">
+                                        <Text text="Reason" />
+                                    </Column>
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem>
+                                        <cells>
+                                            <Text text="{details>itemSequence}" />
+                                            <Text text="{details>employeeId}" />
+                                            <Text text="{
+                                                path: 'details>eventDateTime',
+                                                formatter: '.formatEventDateTime'
+                                            }" />
+                                            <ObjectStatus
+                                                text="{details>checkType}"
+                                                state="{= ${details>checkType} === 'In' ? 'Information' : 'Warning' }" />
+                                            <Text text="{details>overlappingWATimeTypeName}" />
+                                            <ObjectStatus
+                                                text="{details>parkedWAApprovalStatus}"
+                                                state="Warning" />
+                                            <Text
+                                                text="{details>parkedReason}"
+                                                wrapping="true" />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </VBox>
+                    </IconTabFilter>
+                </items>
+            </IconTabBar>
+        </content>
+    </Page>
+</mvc:View>

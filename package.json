@@ -1,12 +1,15 @@
 {
   "name": "timetracking-monitor-ui5",
   "version": "1.0.0",
-  "description": "TimeTracking Monitor - UI5 Frontend",
+  "description": "SF TimeTracking Monitor - SAP Fiori UI5 Frontend",
   "private": true,
+  "sapuxLayer": "CUSTOMER_BASE",
   "scripts": {
     "start": "ui5 serve --port 8080 --open index.html",
+    "start:dev": "ui5 serve --port 8080 --open index.html",
+    "start-noflp": "ui5 serve --port 8080 --open index.html",
     "build": "ui5 build --clean-dest --dest dist",
-    "build:cf": "ui5 build preload --clean-dest --dest dist",
+    "build:cf": "ui5 build preload --clean-dest --dest dist --config ui5-deploy.yaml",
     "lint": "eslint webapp",
     "ts-check": "tsc --noEmit"
   },
@@ -16,11 +19,13 @@
     "@types/jquery": "^3.5.30",
     "@ui5/cli": "^4",
     "typescript": "^5.1.6",
-    "ui5-tooling-transpile": "^3"
+    "ui5-tooling-transpile": "^3",
+    "ui5-task-zipper": "^3.4.4"
   },
   "ui5": {
     "dependencies": [
-      "ui5-tooling-transpile"
+      "ui5-tooling-transpile",
+      "ui5-task-zipper"
     ]
   }
 }

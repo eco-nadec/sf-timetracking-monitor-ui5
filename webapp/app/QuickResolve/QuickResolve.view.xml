@@ -1,0 +1,214 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.QuickResolve.QuickResolve"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <Page
+        id="quickResolvePage"
+        title="Quick Conflict Resolution"
+        showNavButton="true"
+        navButtonPress="onNavBack"
+        backgroundDesign="Solid"
+        busy="{quickResolve>/isLoading}"
+        busyIndicatorDelay="0">
+
+        <headerContent>
+            <Button
+                id="refreshBtn"
+                icon="sap-icon://refresh"
+                type="Transparent"
+                press="onRefresh"
+                tooltip="Refresh"
+                enabled="{= ${quickResolve>/conflicts}.length > 0 }" />
+        </headerContent>
+
+        <content>
+            <VBox class="sapUiMediumMargin">
+
+                <!-- Date Range Selection Panel -->
+                <Panel
+                    id="dateRangePanel"
+                    headerText="Select Detection Period"
+                    class="sapUiSmallMarginBottom">
+                    <VBox class="sapUiSmallMargin">
+                        <MessageStrip
+                            text="Select a date range to detect and load conflicts. Conflicts occur when work assignment times overlap with timesheet entries."
+                            type="Information"
+                            showIcon="true"
+                            class="sapUiSmallMarginBottom" />
+
+                        <HBox alignItems="End" wrap="Wrap" class="sapUiSmallMarginTop">
+                            <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                <Label text="From Date" required="true" />
+                                <DatePicker
+                                    id="fromDatePicker"
+                                    value="{quickResolve>/fromDate}"
+                                    valueFormat="yyyy-MM-dd"
+                                    displayFormat="MMM d, yyyy"
+                                    placeholder="Select start date"
+                                    width="12rem" />
+                            </VBox>
+                            <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+                                <Label text="To Date" required="true" />
+                                <DatePicker
+                                    id="toDatePicker"
+                                    value="{quickResolve>/toDate}"
+                                    valueFormat="yyyy-MM-dd"
+                                    displayFormat="MMM d, yyyy"
+                                    placeholder="Select end date"
+                                    width="12rem" />
+                            </VBox>
+                            <Button
+                                id="detectBtn"
+                                text="Detect &amp; Load Conflicts"
+                                type="Emphasized"
+                                icon="sap-icon://search"
+                                press="onDetectConflicts"
+                                class="sapUiSmallMarginBottom" />
+                        </HBox>
+                    </VBox>
+                </Panel>
+
+                <!-- Statistics Panel -->
+                <Panel
+                    id="statsPanel"
+                    visible="{quickResolve>/hasDetected}"
+                    class="sapUiSmallMarginBottom">
+                    <headerToolbar>
+                        <Toolbar>
+                            <Title text="Statistics" level="H4" />
+                            <ToolbarSpacer />
+                            <ObjectStatus
+                                text="Conflicts Found: {quickResolve>/statistics/total}"
+                                state="{= ${quickResolve>/statistics/total} > 0 ? 'Warning' : 'Success' }" />
+                        </Toolbar>
+                    </headerToolbar>
+                </Panel>
+
+                <!-- Conflicts Table -->
+                <Panel
+                    id="conflictsPanel"
+                    visible="{quickResolve>/hasDetected}"
+                    class="sapUiSmallMarginBottom">
+                    <headerToolbar>
+                        <Toolbar>
+                            <Title text="Detected Conflicts ({quickResolve>/conflictCount})" level="H4" />
+                            <ToolbarSpacer />
+                        </Toolbar>
+                    </headerToolbar>
+
+                    <Table
+                        id="conflictsTable"
+                        items="{quickResolve>/conflicts}"
+                        growing="true"
+                        growingThreshold="50"
+                        mode="None"
+                        noDataText="No conflicts detected for the selected period.">
+                        <columns>
+                            <Column width="7rem">
+                                <Text text="Employee" />
+                            </Column>
+                            <Column width="6rem">
+                                <Text text="Date" />
+                            </Column>
+                            <Column width="8rem">
+                                <Text text="Leave Type" />
+                            </Column>
+                            <Column width="8rem">
+                                <Text text="WA Time" />
+                            </Column>
+                            <Column width="8rem">
+                                <Text text="TS Time" />
+                            </Column>
+                            <Column width="9rem">
+                                <Text text="Conflict Type" />
+                            </Column>
+                            <Column width="5rem" hAlign="Center">
+                                <Text text="Overlap" />
+                            </Column>
+                            <Column width="8rem">
+                                <Text text="Action" />
+                            </Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem highlight="Warning">
+                                <cells>
+                                    <Text text="{quickResolve>employeeId}" />
+                                    <Text text="{quickResolve>waDate}" />
+                                    <ObjectStatus
+                                        text="{
+                                            path: 'quickResolve>waTimeType',
+                                            formatter: '.formatLeaveType'
+                                        }"
+                                        state="{
+                                            path: 'quickResolve>waTimeType',
+                                            formatter: '.formatLeaveTypeState'
+                                        }" />
+                                    <Text text="{quickResolve>waStartTime} - {quickResolve>waEndTime}" />
+                                    <Text text="{
+                                        path: 'quickResolve>checkInTime',
+                                        formatter: '.formatTime'
+                                    } - {
+                                        path: 'quickResolve>checkOutTime',
+                                        formatter: '.formatTime'
+                                    }" />
+                                    <ObjectStatus
+                                        text="{
+                                            path: 'quickResolve>conflictType',
+                                            formatter: '.formatConflictType'
+                                        }"
+                                        state="{
+                                            path: 'quickResolve>conflictType',
+                                            formatter: '.formatConflictTypeState'
+                                        }" />
+                                    <Text text="{quickResolve>overlapMinutes} min" />
+                                    <Text text="{
+                                        path: 'quickResolve>proposedAction',
+                                        formatter: '.formatProposedAction'
+                                    }" />
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+
+                <!-- Empty State -->
+                <IllustratedMessage
+                    id="emptyState"
+                    visible="{= !${quickResolve>/hasDetected} }"
+                    illustrationType="sapIllus-SearchEarth"
+                    title="Select Period"
+                    description="Choose a date range above and click 'Detect &amp; Load Conflicts' to find conflicts."
+                    class="sapUiLargeMarginTop" />
+
+                <!-- No Conflicts Found State -->
+                <IllustratedMessage
+                    id="noConflictsState"
+                    visible="{= ${quickResolve>/hasDetected} &amp;&amp; ${quickResolve>/conflictCount} === 0 }"
+                    illustrationType="sapIllus-SuccessCheckMark"
+                    title="No Conflicts Found"
+                    description="No conflicts were detected for the selected date range."
+                    class="sapUiLargeMarginTop" />
+
+            </VBox>
+        </content>
+
+        <footer>
+            <OverflowToolbar id="footerToolbar" visible="{= ${quickResolve>/conflictCount} > 0 }">
+                <ToolbarSpacer />
+                <Button
+                    id="resolveAllBtn"
+                    text="Resolve All Conflicts ({quickResolve>/conflictCount})"
+                    type="Accept"
+                    icon="sap-icon://accept"
+                    press="onResolveAll"
+                    enabled="{= ${quickResolve>/conflictCount} > 0 &amp;&amp; !${quickResolve>/isResolving} }"
+                    busy="{quickResolve>/isResolving}" />
+                <ToolbarSpacer />
+            </OverflowToolbar>
+        </footer>
+    </Page>
+
+</mvc:View>

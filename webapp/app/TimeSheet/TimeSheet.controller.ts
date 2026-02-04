@@ -476,6 +476,24 @@ export default class TimeSheetController extends BaseController {
             });
         }
 
+        // Check-In Source filter
+        const checkInSourceFilter = this.byId("idCheckInSourceSelect") as any;
+        const checkInSourceKey = checkInSourceFilter?.getSelectedKey();
+        if (checkInSourceKey && checkInSourceKey !== "ALL") {
+            filteredRecords = filteredRecords.filter(record =>
+                record.checkInSource === checkInSourceKey
+            );
+        }
+
+        // Check-Out Source filter
+        const checkOutSourceFilter = this.byId("idCheckOutSourceSelect") as any;
+        const checkOutSourceKey = checkOutSourceFilter?.getSelectedKey();
+        if (checkOutSourceKey && checkOutSourceKey !== "ALL") {
+            filteredRecords = filteredRecords.filter(record =>
+                record.checkOutSource === checkOutSourceKey
+            );
+        }
+
         model.setProperty("/filteredRecords", filteredRecords);
         model.setProperty("/currentPage", 1); // Reset to first page
         this.updatePagination();
@@ -537,8 +555,12 @@ export default class TimeSheetController extends BaseController {
         // Clear select filters
         const pairingFilter = this.byId("idPairingStatusSelect") as any;
         const validationFilter = this.byId("idValidationSelect") as any;
+        const checkInSourceFilter = this.byId("idCheckInSourceSelect") as any;
+        const checkOutSourceFilter = this.byId("idCheckOutSourceSelect") as any;
         if (pairingFilter) pairingFilter.setSelectedKey("ALL");
         if (validationFilter) validationFilter.setSelectedKey("ALL");
+        if (checkInSourceFilter) checkInSourceFilter.setSelectedKey("ALL");
+        if (checkOutSourceFilter) checkOutSourceFilter.setSelectedKey("ALL");
 
         // Reapply filters (will show all)
         this.applyFilters();

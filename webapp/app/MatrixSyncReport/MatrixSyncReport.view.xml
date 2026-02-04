@@ -1,0 +1,153 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.MatrixSyncReport.MatrixSyncReport"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    height="100%">
+
+    <Page
+        title="Sync Report"
+        showNavButton="true"
+        navButtonPress="onNavBack"
+        enableScrolling="false">
+
+        <headerContent>
+            <Button
+                icon="sap-icon://refresh"
+                tooltip="Refresh"
+                press="onRefresh" />
+            <Button
+                icon="sap-icon://download"
+                tooltip="Export to CSV"
+                press="onExportCSV" />
+        </headerContent>
+
+        <content>
+            <VBox height="100%" fitContainer="true">
+                <!-- Filter Toolbar -->
+                <Toolbar>
+                    <Label text="Employee ID:" class="sapUiSmallMarginEnd" />
+                    <Input
+                        id="idEmployeeFilter"
+                        placeholder="e.g. 30109"
+                        width="8rem"
+                        submit="onApplyFilters" />
+
+                    <ToolbarSeparator />
+
+                    <Label text="Date:" class="sapUiSmallMarginEnd" />
+                    <DatePicker
+                        id="idDateFilter"
+                        displayFormat="yyyy-MM-dd"
+                        valueFormat="yyyy-MM-dd"
+                        placeholder="Select date"
+                        width="10rem" />
+
+                    <ToolbarSeparator />
+
+                    <Label text="Status:" class="sapUiSmallMarginEnd" />
+                    <Select
+                        id="idStatusFilter"
+                        width="10rem">
+                        <core:Item key="" text="All" />
+                        <core:Item key="POSTED" text="Posted" />
+                        <core:Item key="FAILED" text="Failed" />
+                        <core:Item key="SKIPPED" text="Skipped" />
+                        <core:Item key="PARKED" text="Parked" />
+                    </Select>
+
+                    <ToolbarSpacer />
+
+                    <Button
+                        text="Apply"
+                        icon="sap-icon://filter"
+                        press="onApplyFilters"
+                        type="Emphasized" />
+                    <Button
+                        icon="sap-icon://decline"
+                        tooltip="Clear Filters"
+                        press="onClearFilters" />
+                </Toolbar>
+
+                <!-- Results Count -->
+                <Toolbar>
+                    <Title text="{report>/resultsSummary}" level="H2" />
+                </Toolbar>
+
+                <!-- Table -->
+                <Table
+                    id="idSyncReportTable"
+                    items="{report>/items}"
+                    mode="None"
+                    noDataText="No sync items found."
+                    busyIndicatorDelay="0"
+                    busy="{report>/isLoading}"
+                    growing="true"
+                    growingThreshold="50"
+                    fixedLayout="false">
+
+                    <columns>
+                        <Column width="6rem">
+                            <Text text="Batch #" />
+                        </Column>
+                        <Column width="8rem">
+                            <Text text="Employee ID" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Event Date" />
+                        </Column>
+                        <Column width="8rem" hAlign="Center">
+                            <Text text="Check Type" />
+                        </Column>
+                        <Column width="10rem">
+                            <Text text="Time" />
+                        </Column>
+                        <Column width="10rem" hAlign="Center">
+                            <Text text="Status" />
+                        </Column>
+                        <Column minScreenWidth="Desktop" demandPopin="true">
+                            <Text text="Error/Reason" />
+                        </Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <!-- Batch Number -->
+                                <ObjectNumber number="{report>batchNumber}" />
+
+                                <!-- Employee ID -->
+                                <Text text="{report>employeeId}" />
+
+                                <!-- Event Date -->
+                                <Text text="{
+                                    path: 'report>eventDateTime',
+                                    formatter: '.formatDate'
+                                }" />
+
+                                <!-- Check Type -->
+                                <ObjectStatus
+                                    text="{report>checkType}"
+                                    state="{= ${report>checkType} === 'In' ? 'Success' : 'Information' }" />
+
+                                <!-- Time -->
+                                <Text text="{
+                                    path: 'report>eventDateTime',
+                                    formatter: '.formatTime'
+                                }" />
+
+                                <!-- Status -->
+                                <ObjectStatus
+                                    text="{report>status}"
+                                    state="{= ${report>status} === 'POSTED' ? 'Success' : ${report>status} === 'FAILED' ? 'Error' : ${report>status} === 'PARKED' ? 'Warning' : 'None' }" />
+
+                                <!-- Error/Reason -->
+                                <Text text="{= ${report>errorMessage} || ${report>waValidationReason} || ${report>parkedReason} || '' }" wrapping="true" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

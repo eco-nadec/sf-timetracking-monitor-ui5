@@ -434,6 +434,27 @@ export default class HomeController extends BaseController {
     }
 
     /**
+     * Navigate to Quick Resolve page
+     */
+    public onQuickResolvePress(): void {
+        this.navTo("RouteQuickResolve");
+    }
+
+    /**
+     * Navigate to Parked Timesheets page
+     */
+    public onParkedTimesheetPress(): void {
+        this.navTo("RouteParkedTimesheet");
+    }
+
+    /**
+     * Navigate to Matrix Sync Report page
+     */
+    public onMatrixSyncReportPress(): void {
+        this.navTo("RouteMatrixSyncReport");
+    }
+
+    /**
      * Clean up on exit
      */
     public onExit(): void {

@@ -51,36 +51,42 @@
                             key="Home"
                             select="onNavItemSelect" />
 
-                        <!-- Section 1: Operations -->
+                        <!-- Section 1: Operations (HIDDEN) -->
                         <tnt:NavigationListItem
                             text="OPERATIONS"
                             enabled="false"
+                            visible="false"
                             class="sapUiTinyMarginTop" />
                         <tnt:NavigationListItem
                             text="Timesheet List"
                             icon="sap-icon://time-account"
                             key="TimeSheet"
+                            visible="false"
                             select="onNavItemSelect" />
                         <tnt:NavigationListItem
                             text="Work Assignment"
                             icon="sap-icon://work-history"
                             key="WorkAssignment"
+                            visible="false"
                             select="onNavItemSelect" />
 
-                        <!-- Section 2: SuccessFactors Admin -->
+                        <!-- Section 2: SuccessFactors Admin (HIDDEN) -->
                         <tnt:NavigationListItem
                             text="SUCCESSFACTORS ADMIN"
                             enabled="false"
+                            visible="false"
                             class="sapUiSmallMarginTop" />
                         <tnt:NavigationListItem
                             text="Monitor SF Sync"
                             icon="sap-icon://synchronize"
                             key="SyncMonitor"
+                            visible="false"
                             select="onNavItemSelect" />
                         <tnt:NavigationListItem
                             text="Delete Timesheet"
                             icon="sap-icon://delete"
                             key="DeleteTimesheet"
+                            visible="false"
                             select="onNavItemSelect" />
 
                         <!-- Section 3: Matrix Admin -->
@@ -94,9 +100,14 @@
                             key="MatrixSyncMonitor"
                             select="onNavItemSelect" />
                         <tnt:NavigationListItem
-                            text="Create Matrix Request"
-                            icon="sap-icon://create-form"
-                            key="CreateMatrixRequest"
+                            text="Parked Timesheets"
+                            icon="sap-icon://pending"
+                            key="ParkedTimesheet"
+                            select="onNavItemSelect" />
+                        <tnt:NavigationListItem
+                            text="Sync Report"
+                            icon="sap-icon://table-view"
+                            key="MatrixSyncReport"
                             select="onNavItemSelect" />
 
                         <!-- Logout -->

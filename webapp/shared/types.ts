@@ -57,21 +57,13 @@ export interface WorkAssignment {
     ID: string;
     sfAssignmentId: string;
     employeeId: string;
-    employeeName: string;
-    department: string;
-    position: string;
-    assignmentType: string;
-    startDate: string;
-    endDate: string;
+    eventDate: string;
     startTime?: string;
     endTime?: string;
-    status_ID: string;
-    hoursPerWeek: number;
-    costCenter: string;
-    projectCode: string;
-    projectName: string;
-    managerEmail: string;
-    notes: string;
+    timeType?: string;
+    timeTypeDescription?: string;
+    approvalStatus: string;
+    sfFetchedAt?: string;
 }
 
 export interface TimeSheet {
@@ -292,4 +284,79 @@ export interface DailyConflictCheck {
     timesheetCheckIn?: string;
     timesheetCheckOut?: string;
     hasPotentialConflict: boolean;
+}
+
+// ============ Direct Conflict Resolution Interfaces ============
+
+export interface DirectConflict {
+    employeeId: string;
+    employeeName: string;
+    sfAssignmentId: string;
+    waDate: string;
+    waStartTime: string;
+    waEndTime: string;
+    waTimeType?: string;           // Leave type code (9000, 1100, etc.)
+    waTimeTypeDescription?: string; // Leave type description
+    checkInTime: string;
+    checkOutTime: string;
+    checkInSFEventId: string;
+    checkOutSFEventId: string;
+    conflictType: 'WA_INSIDE_TS' | 'TS_INSIDE_WA' | 'PARTIAL_CHECKOUT_OVERLAP' | 'PARTIAL_CHECKIN_OVERLAP' | 'FULL_LEAVE_OVERLAP' | 'COMPLEX_OVERLAP';
+    proposedAction: 'DELETE_WA' | 'DELETE_TS_EVENTS' | 'TRIM_WA_START' | 'TRIM_WA_END' | 'MANUAL_REVIEW';
+    proposedActionDetails?: string;
+    overlapMinutes: number;
+}
+
+export interface DirectResolutionResult {
+    succeeded: number;
+    failed: number;
+    results: Array<{
+        employeeId: string;
+        waDate: string;
+        success: boolean;
+        message: string;
+    }>;
+}
+
+// ============ Parked Timesheet Interfaces ============
+
+export interface ParkedTimesheet {
+    ID: string;
+    employeeId: string;
+    eventDate: string;
+    checkType: string;  // 'In' or 'Out'
+    checkedTime: string;
+    deviceName: string;
+    deviceLocation: string;
+    parkedReason: string;
+    parkedAt: string;
+    overlappingWAId: string;
+    overlappingWATimeType: string;
+    overlappingWATimeTypeName: string;
+    overlappingWAStartTime: string;
+    overlappingWAEndTime: string;
+    parkedWAApprovalStatus: string;  // PENDING, APPROVED, REJECTED
+    retryCount: number;
+    lastRetryAt: string | null;
+    lastRetryBatchId: string | null;
+    lastRetryBatchNumber: number | null;
+    status: string;  // PARKED, RETRYING, COMPLETED, FAILED
+    completedAt: string | null;
+    latestSyncItemId: string;
+    latestSyncBatchNumber: number;
+}
+
+export interface RetryParkedResult {
+    success: boolean;
+    newBatchId?: string;
+    batchNumber?: number;
+    message: string;
+}
+
+export interface RetryAllParkedResult {
+    success: boolean;
+    retriedCount: number;
+    newBatchId?: string;
+    batchNumber?: number;
+    message: string;
 }

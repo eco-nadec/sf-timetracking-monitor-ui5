@@ -7,7 +7,7 @@
     height="100%">
 
     <Page
-        title="Work Assignments"
+        title="Leave &amp; Assignments"
         showNavButton="true"
         navButtonPress="onNavBack"
         enableScrolling="false">
@@ -48,68 +48,67 @@
                             </fb:control>
                         </fb:FilterGroupItem>
 
-                        <!-- Status Filter -->
+                        <!-- Approval Status Filter -->
                         <fb:FilterGroupItem
                             groupName="Group1"
-                            name="Status"
-                            label="Status"
+                            name="ApprovalStatus"
+                            label="Approval Status"
                             visibleInFilterBar="true">
                             <fb:control>
                                 <Select
                                     id="idStatusSelect"
                                     selectedKey="{workAssignmentPage>/statusFilter}">
                                     <core:Item key="" text="All Statuses" />
-                                    <core:Item key="ACTIVE" text="Active" />
-                                    <core:Item key="COMPLETED" text="Completed" />
-                                    <core:Item key="CANCELLED" text="Cancelled" />
-                                    <core:Item key="ON_HOLD" text="On Hold" />
+                                    <core:Item key="PENDING" text="Pending" />
+                                    <core:Item key="APPROVED" text="Approved" />
+                                    <core:Item key="REJECTED" text="Rejected" />
                                 </Select>
                             </fb:control>
                         </fb:FilterGroupItem>
 
-                        <!-- Department Filter -->
+                        <!-- Time Type Filter -->
                         <fb:FilterGroupItem
                             groupName="Group1"
-                            name="Department"
-                            label="Department"
+                            name="TimeType"
+                            label="Time Type"
                             visibleInFilterBar="true">
                             <fb:control>
                                 <Input
-                                    id="idDepartmentInput"
-                                    placeholder="Enter department..."
-                                    value="{workAssignmentPage>/departmentFilter}" />
+                                    id="idTimeTypeInput"
+                                    placeholder="Enter time type..."
+                                    value="{workAssignmentPage>/timeTypeFilter}" />
                             </fb:control>
                         </fb:FilterGroupItem>
 
-                        <!-- Start Date From Filter -->
+                        <!-- Date From Filter -->
                         <fb:FilterGroupItem
                             groupName="Group1"
-                            name="StartDateFrom"
-                            label="Start Date From"
+                            name="DateFrom"
+                            label="Date From"
                             visibleInFilterBar="true">
                             <fb:control>
                                 <DatePicker
-                                    id="idStartDateFromInput"
+                                    id="idDateFromInput"
                                     displayFormat="yyyy-MM-dd"
                                     valueFormat="yyyy-MM-dd"
-                                    value="{workAssignmentPage>/startDateFromFilter}"
-                                    placeholder="Select Start Date From" />
+                                    value="{workAssignmentPage>/dateFromFilter}"
+                                    placeholder="Select Date From" />
                             </fb:control>
                         </fb:FilterGroupItem>
 
-                        <!-- Start Date To Filter -->
+                        <!-- Date To Filter -->
                         <fb:FilterGroupItem
                             groupName="Group1"
-                            name="StartDateTo"
-                            label="Start Date To"
+                            name="DateTo"
+                            label="Date To"
                             visibleInFilterBar="true">
                             <fb:control>
                                 <DatePicker
-                                    id="idStartDateToInput"
+                                    id="idDateToInput"
                                     displayFormat="yyyy-MM-dd"
                                     valueFormat="yyyy-MM-dd"
-                                    value="{workAssignmentPage>/startDateToFilter}"
-                                    placeholder="Select Start Date To" />
+                                    value="{workAssignmentPage>/dateToFilter}"
+                                    placeholder="Select Date To" />
                             </fb:control>
                         </fb:FilterGroupItem>
                     </fb:filterGroupItems>
@@ -134,28 +133,28 @@
 
                         <headerToolbar>
                             <OverflowToolbar>
-                                <Title text="Work Assignments" level="H3" />
+                                <Title text="Leave &amp; Work Assignments" level="H3" />
                             </OverflowToolbar>
                         </headerToolbar>
 
                         <columns>
-                            <Column width="10em">
+                            <Column width="8em">
                                 <Text text="Employee ID" />
                             </Column>
-                            <Column width="10em">
+                            <Column width="9em">
                                 <Text text="Date" />
                             </Column>
-                            <Column width="8em">
-                                <Text text="Start Time" />
+                            <Column width="6em">
+                                <Text text="Start" />
+                            </Column>
+                            <Column width="6em">
+                                <Text text="End" />
+                            </Column>
+                            <Column width="12em">
+                                <Text text="Time Type" />
                             </Column>
                             <Column width="8em">
-                                <Text text="End Time" />
-                            </Column>
-                            <Column width="8em">
-                                <Text text="Status" />
-                            </Column>
-                            <Column width="14em">
-                                <Text text="SF Assignment ID" />
+                                <Text text="Approval" />
                             </Column>
                             <Column width="10em" minScreenWidth="Desktop" demandPopin="true">
                                 <Text text="Fetched At" />
@@ -169,13 +168,11 @@
                             <ColumnListItem>
                                 <cells>
                                     <!-- Employee ID -->
-                                    <ObjectIdentifier
-                                        title="{workAssignmentPage>employeeId}"
-                                        text="{workAssignmentPage>employeeName}" />
+                                    <Text text="{workAssignmentPage>employeeId}" />
 
                                     <!-- Date -->
                                     <Text text="{
-                                        path: 'workAssignmentPage>startDate',
+                                        path: 'workAssignmentPage>eventDate',
                                         type: 'sap.ui.model.type.Date',
                                         formatOptions: {
                                             pattern: 'MMM dd, yyyy',
@@ -189,16 +186,18 @@
                                     <!-- End Time -->
                                     <Text text="{workAssignmentPage>endTime}" />
 
-                                    <!-- Status -->
-                                    <ObjectStatus
-                                        text="{workAssignmentPage>status_ID}"
-                                        state="{
-                                            path: 'workAssignmentPage>status_ID',
-                                            formatter: '.formatStatusState'
-                                        }" />
+                                    <!-- Time Type -->
+                                    <ObjectIdentifier
+                                        title="{workAssignmentPage>timeTypeDescription}"
+                                        text="{workAssignmentPage>timeType}" />
 
-                                    <!-- SF Assignment ID -->
-                                    <Text text="{workAssignmentPage>sfAssignmentId}" wrapping="false" />
+                                    <!-- Approval Status -->
+                                    <ObjectStatus
+                                        text="{workAssignmentPage>approvalStatus}"
+                                        state="{
+                                            path: 'workAssignmentPage>approvalStatus',
+                                            formatter: '.formatApprovalState'
+                                        }" />
 
                                     <!-- Fetched At -->
                                     <Text text="{

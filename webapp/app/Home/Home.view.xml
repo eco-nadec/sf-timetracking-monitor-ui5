@@ -20,11 +20,12 @@
 
                 <VBox id="homePageContentBox" class="homePageContent">
 
-                    <!-- Section 1: Operations -->
+                    <!-- Section 1: Operations (HIDDEN) -->
                     <Panel
                         id="operationsPanelHome"
                         headerText="Operations"
-                        class="homePanel">
+                        class="homePanel"
+                        visible="false">
                         <FlexBox
                             id="operationsTilesContainer"
                             class="homeTilesContainer"
@@ -56,12 +57,12 @@
                         </FlexBox>
                     </Panel>
 
-                    <!-- Section 2: SuccessFactors Admin -->
+                    <!-- Section 2: SuccessFactors Admin (HIDDEN) -->
                     <Panel
                         id="sfAdminPanelHome"
                         headerText="SuccessFactors Admin"
                         class="homePanel"
-                        visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}">
+                        visible="false">
                         <FlexBox
                             id="sfAdminTilesContainer"
                             class="homeTilesContainer"
@@ -84,7 +85,8 @@
                                 class="homeTile homeTileGreen"
                                 header="SF Time Events Sync"
                                 subheader="Initiate new sync"
-                                press="onOpenSyncDialog">
+                                press="onOpenSyncDialog"
+                                visible="false">
                                 <TileContent id="sfTimeEventsSyncTileContent">
                                     <ImageContent id="sfTimeEventsSyncIcon" src="sap-icon://time-entry-request" />
                                 </TileContent>
@@ -96,7 +98,7 @@
                                 header="Delete Timesheet"
                                 subheader="Remove timesheet records"
                                 press="onDeleteTimesheetPress"
-                                visible="{= ${app>/roles}.indexOf('ADMIN') >= 0}">
+                                visible="false">
                                 <TileContent id="deleteTimesheetTileContent">
                                     <ImageContent id="deleteTimesheetIcon" src="sap-icon://delete" />
                                 </TileContent>
@@ -107,9 +109,21 @@
                                 class="homeTile homeTilePurple"
                                 header="Resolve Conflicts"
                                 subheader="WA-TS conflict resolution"
-                                press="onResolveConflictsPress">
+                                press="onResolveConflictsPress"
+                                visible="false">
                                 <TileContent id="resolveConflictsTileContent">
                                     <ImageContent id="resolveConflictsIcon" src="sap-icon://compare" />
+                                </TileContent>
+                            </GenericTile>
+
+                            <GenericTile
+                                id="quickResolveTile"
+                                class="homeTile homeTileGreen"
+                                header="Quick Resolve"
+                                subheader="Detect &amp; resolve conflicts"
+                                press="onQuickResolvePress">
+                                <TileContent id="quickResolveTileContent">
+                                    <ImageContent id="quickResolveIcon" src="sap-icon://task" />
                                 </TileContent>
                             </GenericTile>
 
@@ -140,11 +154,34 @@
                             </GenericTile>
 
                             <GenericTile
+                                id="parkedTimesheetTile"
+                                class="homeTile homeTileOrange"
+                                header="Parked Timesheets"
+                                subheader="Awaiting WA approval"
+                                press="onParkedTimesheetPress">
+                                <TileContent id="parkedTimesheetTileContent">
+                                    <ImageContent id="parkedTimesheetIcon" src="sap-icon://pending" />
+                                </TileContent>
+                            </GenericTile>
+
+                            <GenericTile
+                                id="matrixSyncReportTile"
+                                class="homeTile homeTileBlue"
+                                header="Sync Report"
+                                subheader="All sync items"
+                                press="onMatrixSyncReportPress">
+                                <TileContent id="matrixSyncReportTileContent">
+                                    <ImageContent id="matrixSyncReportIcon" src="sap-icon://table-view" />
+                                </TileContent>
+                            </GenericTile>
+
+                            <GenericTile
                                 id="createMatrixRequestTile"
                                 class="homeTile homeTileOrange"
                                 header="Create Matrix Request"
                                 subheader="Submit new sync request"
-                                press="onCreateMatrixRequestPress">
+                                press="onCreateMatrixRequestPress"
+                                visible="false">
                                 <TileContent id="createMatrixRequestTileContent">
                                     <ImageContent id="createMatrixRequestIcon" src="sap-icon://create-form" />
                                 </TileContent>
@@ -153,11 +190,11 @@
                         </FlexBox>
                     </Panel>
 
-                    <!-- SF Time Events Sync Progress Panel -->
+                    <!-- SF Time Events Sync Progress Panel (HIDDEN - SF related) -->
                     <Panel
                         id="syncProgressPanelHome"
                         headerText="SF Time Events Sync in Progress"
-                        visible="{home>/isSyncInProgress}"
+                        visible="false"
                         class="homePanel syncProgressPanel">
                         <content>
                             <VBox class="sapUiSmallMargin">

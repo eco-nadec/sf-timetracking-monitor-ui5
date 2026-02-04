@@ -102,6 +102,12 @@ export default class AppController extends BaseController {
             case "CreateMatrixRequest":
                 this.navTo("RouteCreateMatrixRequest");
                 break;
+            case "ParkedTimesheet":
+                this.navTo("RouteParkedTimesheet");
+                break;
+            case "MatrixSyncReport":
+                this.navTo("RouteMatrixSyncReport");
+                break;
             default:
                 break;
         }

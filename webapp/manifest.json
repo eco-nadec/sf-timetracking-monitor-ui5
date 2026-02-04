@@ -147,6 +147,26 @@
           "name": "RouteCreateMatrixRequest",
           "pattern": "CreateMatrixRequest",
           "target": "TargetCreateMatrixRequest"
+        },
+        {
+          "name": "RouteQuickResolve",
+          "pattern": "QuickResolve",
+          "target": "TargetQuickResolve"
+        },
+        {
+          "name": "RouteMatrixSyncDetails",
+          "pattern": "MatrixSyncDetails/{batchId}",
+          "target": "TargetMatrixSyncDetails"
+        },
+        {
+          "name": "RouteParkedTimesheet",
+          "pattern": "ParkedTimesheet",
+          "target": "TargetParkedTimesheet"
+        },
+        {
+          "name": "RouteMatrixSyncReport",
+          "pattern": "MatrixSyncReport",
+          "target": "TargetMatrixSyncReport"
         }
       ],
       "targets": {
@@ -194,6 +214,26 @@
           "viewType": "XML",
           "viewId": "CreateMatrixRequest",
           "viewName": "CreateMatrixRequest/CreateMatrixRequest"
+        },
+        "TargetQuickResolve": {
+          "viewType": "XML",
+          "viewId": "QuickResolve",
+          "viewName": "QuickResolve/QuickResolve"
+        },
+        "TargetMatrixSyncDetails": {
+          "viewType": "XML",
+          "viewId": "MatrixSyncDetails",
+          "viewName": "MatrixSyncDetails/MatrixSyncDetails"
+        },
+        "TargetParkedTimesheet": {
+          "viewType": "XML",
+          "viewId": "ParkedTimesheet",
+          "viewName": "ParkedTimesheet/ParkedTimesheet"
+        },
+        "TargetMatrixSyncReport": {
+          "viewType": "XML",
+          "viewId": "MatrixSyncReport",
+          "viewName": "MatrixSyncReport/MatrixSyncReport"
         }
       }
     }

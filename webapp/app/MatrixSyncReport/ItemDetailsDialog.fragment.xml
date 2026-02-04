@@ -1,0 +1,143 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.ui.layout.form">
+
+    <Dialog
+        title="Sync Item Details"
+        contentWidth="40rem"
+        contentHeight="auto"
+        resizable="true"
+        draggable="true">
+
+        <content>
+            <VBox class="sapUiSmallMargin">
+                <!-- Basic Info Section -->
+                <Panel headerText="Basic Information" expandable="false">
+                    <f:SimpleForm
+                        editable="false"
+                        layout="ResponsiveGridLayout"
+                        labelSpanXL="4"
+                        labelSpanL="4"
+                        labelSpanM="4"
+                        labelSpanS="12"
+                        adjustLabelSpan="false"
+                        emptySpanXL="0"
+                        emptySpanL="0"
+                        emptySpanM="0"
+                        emptySpanS="0"
+                        columnsXL="1"
+                        columnsL="1"
+                        columnsM="1">
+                        <Label text="Batch Number" />
+                        <Text text="{itemDetails>/batchNumber}" />
+                        <Label text="Sequence" />
+                        <Text text="{itemDetails>/itemSequence}" />
+                        <Label text="Employee ID" />
+                        <Text text="{itemDetails>/employeeId}" />
+                        <Label text="Check Type" />
+                        <ObjectStatus
+                            text="{itemDetails>/checkType}"
+                            state="{= ${itemDetails>/checkType} === 'In' ? 'Information' : 'Warning' }" />
+                        <Label text="Status" />
+                        <ObjectStatus
+                            text="{itemDetails>/status}"
+                            state="{
+                                path: 'itemDetails>/status',
+                                formatter: '.formatStatusState'
+                            }" />
+                        <Label text="SF UUID" visible="{= !!${itemDetails>/sfTimeEventUUID} }" />
+                        <Text text="{itemDetails>/sfTimeEventUUID}" visible="{= !!${itemDetails>/sfTimeEventUUID} }" />
+                    </f:SimpleForm>
+                </Panel>
+
+                <!-- Original Event Data -->
+                <Panel headerText="Original Event Data" expandable="true" expanded="true">
+                    <f:SimpleForm
+                        editable="false"
+                        layout="ResponsiveGridLayout"
+                        labelSpanXL="4"
+                        labelSpanL="4"
+                        labelSpanM="4"
+                        labelSpanS="12">
+                        <Label text="Device Name" />
+                        <Text text="{itemDetails>/originalData/Device_Name}" />
+                        <Label text="Device Location" />
+                        <Text text="{itemDetails>/originalData/Device_Location}" />
+                        <Label text="Checked Time" />
+                        <Text text="{itemDetails>/originalData/Checked_Time}" />
+                        <Label text="Check Type" />
+                        <Text text="{itemDetails>/originalData/Check_Type}" />
+                    </f:SimpleForm>
+                </Panel>
+
+                <!-- WA Validation Info (if applicable) -->
+                <Panel headerText="Work Assignment Validation" expandable="true" expanded="true" visible="{itemDetails>/hasWAInfo}">
+                    <f:SimpleForm
+                        editable="false"
+                        layout="ResponsiveGridLayout"
+                        labelSpanXL="4"
+                        labelSpanL="4"
+                        labelSpanM="4"
+                        labelSpanS="12">
+                        <Label text="WA Validation Status" />
+                        <ObjectStatus
+                            text="{itemDetails>/waValidationStatus}"
+                            state="{
+                                path: 'itemDetails>/waValidationStatus',
+                                formatter: '.formatWAStatusState'
+                            }" />
+                        <Label text="Reason" visible="{= !!${itemDetails>/waValidationReason} }" />
+                        <Text text="{itemDetails>/waValidationReason}" visible="{= !!${itemDetails>/waValidationReason} }" wrapping="true" />
+                        <Label text="Overlapping WA ID" />
+                        <Text text="{itemDetails>/overlappingWAId}" />
+                        <Label text="Leave Type" />
+                        <Text text="{itemDetails>/overlappingWATimeTypeName} ({itemDetails>/overlappingWATimeType})" />
+                        <Label text="WA Original Time" />
+                        <Text text="{itemDetails>/overlappingWAStartTime} - {itemDetails>/overlappingWAEndTime}" />
+                        <Label text="WA Trimmed Time" visible="{= !!${itemDetails>/waTrimmedStartTime} }" />
+                        <Text text="{itemDetails>/waTrimmedStartTime} - {itemDetails>/waTrimmedEndTime}" visible="{= !!${itemDetails>/waTrimmedStartTime} }" />
+                    </f:SimpleForm>
+                </Panel>
+
+                <!-- Parked Info (if applicable) -->
+                <Panel headerText="Parked Information" expandable="true" expanded="true" visible="{itemDetails>/hasParkedInfo}">
+                    <f:SimpleForm
+                        editable="false"
+                        layout="ResponsiveGridLayout"
+                        labelSpanXL="4"
+                        labelSpanL="4"
+                        labelSpanM="4"
+                        labelSpanS="12">
+                        <Label text="Parked Reason" />
+                        <Text text="{itemDetails>/parkedReason}" wrapping="true" />
+                        <Label text="WA Approval Status" />
+                        <ObjectStatus
+                            text="{itemDetails>/parkedWAApprovalStatus}"
+                            state="{= ${itemDetails>/parkedWAApprovalStatus} === 'APPROVED' ? 'Success' : 'Warning' }" />
+                        <Label text="Parked At" />
+                        <Text text="{
+                            path: 'itemDetails>/parkedAt',
+                            formatter: '.formatDateTime'
+                        }" />
+                    </f:SimpleForm>
+                </Panel>
+
+                <!-- Error Info (if applicable) -->
+                <Panel headerText="Error Information" expandable="true" expanded="true" visible="{= !!${itemDetails>/errorMessage} }">
+                    <MessageStrip
+                        text="{itemDetails>/errorMessage}"
+                        type="Error"
+                        showIcon="true"
+                        class="sapUiSmallMargin" />
+                </Panel>
+            </VBox>
+        </content>
+
+        <endButton>
+            <Button text="Close" press="onCloseDetailsDialog" />
+        </endButton>
+    </Dialog>
+
+</core:FragmentDefinition>

@@ -8,22 +8,18 @@
 import { API_ENDPOINTS } from "./constants";
 
 /**
- * Work Assignment data from SF CPI
+ * Work Assignment / Leave data from SF CPI
+ * New format: { id, employeeId, date, startTime, endTime, timeType, timeTypeDescription, approvalStatus }
  */
 export interface WorkAssignmentData {
-    userId: string;                  // Employee ID
-    userName?: string;               // Employee name
-    startDate: string;               // Assignment start date (YYYY-MM-DD)
-    endDate?: string;                // Assignment end date (YYYY-MM-DD)
-    assignmentType?: string;         // Type of assignment
-    position?: string;               // Job position
-    department?: string;             // Department
-    costCenter?: string;             // Cost center
-    projectCode?: string;            // Project code
-    projectName?: string;            // Project name
-    hoursPerWeek?: number;           // Hours per week
-    status?: string;                 // Assignment status (ACTIVE, COMPLETED, etc.)
-    managerEmail?: string;           // Manager email
+    id: string;                      // Unique SF record ID
+    employeeId: string;              // Employee ID
+    date: string;                    // Event date (YYYY-MM-DD)
+    startTime: string;               // Start time (HH:mm)
+    endTime: string;                 // End time (HH:mm)
+    timeType: string;                // Time type code (1100=Annual Leave, 9000=Work Assignment, etc.)
+    timeTypeDescription: string;     // Human-readable time type name
+    approvalStatus: string;          // PENDING, APPROVED, REJECTED
 }
 
 /**
@@ -38,12 +34,11 @@ export interface GetWorkAssignmentRequest {
 
 /**
  * Response from GetWorkAssignmentFull CPI endpoint
+ * Note: API returns flat array directly, we wrap it for consistency
  */
 export interface GetWorkAssignmentResponse {
-    workAssignments: WorkAssignmentData[];
-    totalCount?: number;             // Total records available
-    pageSize?: number;               // Page size used
-    skip?: number;                   // Skip value used
+    workAssignments: WorkAssignmentData[];  // Parsed from flat array response
+    totalCount?: number;                     // Derived from array length
 }
 
 export interface WorkAssignmentSyncResult {

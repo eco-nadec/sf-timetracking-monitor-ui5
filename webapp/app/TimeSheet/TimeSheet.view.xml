@@ -23,7 +23,7 @@
                 icon="sap-icon://synchronize"
                 press="onSync"
                 type="Emphasized"
-                visible="{= ${app>/roles}.indexOf('ADMIN') >= 0 || ${app>/roles}.indexOf('MANAGER') >= 0}" />
+                visible="false" />
         </headerContent>
 
         <content>
@@ -111,6 +111,38 @@
                                     <core:Item key="ALL" text="All" />
                                     <core:Item key="VALID" text="Valid" />
                                     <core:Item key="HAS_ISSUES" text="Has Issues" />
+                                </Select>
+                            </fb:control>
+                        </fb:FilterGroupItem>
+
+                        <!-- Check-In Source Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="CheckInSource"
+                            label="Check-In Source"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <Select id="idCheckInSourceSelect">
+                                    <core:Item key="ALL" text="All" />
+                                    <core:Item key="MATRIX" text="Matrix" />
+                                    <core:Item key="SF_DIRECT" text="SF Direct" />
+                                    <core:Item key="MANUAL" text="Manual" />
+                                </Select>
+                            </fb:control>
+                        </fb:FilterGroupItem>
+
+                        <!-- Check-Out Source Filter -->
+                        <fb:FilterGroupItem
+                            groupName="Group1"
+                            name="CheckOutSource"
+                            label="Check-Out Source"
+                            visibleInFilterBar="true">
+                            <fb:control>
+                                <Select id="idCheckOutSourceSelect">
+                                    <core:Item key="ALL" text="All" />
+                                    <core:Item key="MATRIX" text="Matrix" />
+                                    <core:Item key="SF_DIRECT" text="SF Direct" />
+                                    <core:Item key="MANUAL" text="Manual" />
                                 </Select>
                             </fb:control>
                         </fb:FilterGroupItem>

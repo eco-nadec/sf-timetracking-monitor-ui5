@@ -26,9 +26,9 @@ export default class WorkAssignmentController extends BaseController {
             // Filters
             employeeIdFilter: "",
             statusFilter: "",
-            departmentFilter: "",
-            startDateFromFilter: "",
-            startDateToFilter: "",
+            timeTypeFilter: "",
+            dateFromFilter: "",
+            dateToFilter: "",
 
             // Pagination
             pageSize: 20,
@@ -123,15 +123,15 @@ export default class WorkAssignmentController extends BaseController {
         // Get filter values from input controls
         const employeeInput = this.byId("idEmployeeInput") as Input;
         const statusSelect = this.byId("idStatusSelect") as Select;
-        const departmentInput = this.byId("idDepartmentInput") as Input;
-        const startDateFromPicker = this.byId("idStartDateFromInput") as DatePicker;
-        const startDateToPicker = this.byId("idStartDateToInput") as DatePicker;
+        const timeTypeInput = this.byId("idTimeTypeInput") as Input;
+        const dateFromPicker = this.byId("idDateFromInput") as DatePicker;
+        const dateToPicker = this.byId("idDateToInput") as DatePicker;
 
         const employeeFilter = employeeInput?.getValue()?.toLowerCase() || "";
         const statusFilter = statusSelect?.getSelectedKey() || "";
-        const departmentFilter = departmentInput?.getValue()?.toLowerCase() || "";
-        const startDateFromFilter = startDateFromPicker?.getValue() || "";
-        const startDateToFilter = startDateToPicker?.getValue() || "";
+        const timeTypeFilter = timeTypeInput?.getValue()?.toLowerCase() || "";
+        const dateFromFilter = dateFromPicker?.getValue() || "";
+        const dateToFilter = dateToPicker?.getValue() || "";
 
         let filtered = allRecords;
 
@@ -139,37 +139,37 @@ export default class WorkAssignmentController extends BaseController {
         if (employeeFilter) {
             filtered = filtered.filter((record: any) => {
                 const empId = record.employeeId?.toLowerCase() || "";
-                const empName = record.employeeName?.toLowerCase() || "";
-                return empId.includes(employeeFilter) || empName.includes(employeeFilter);
+                return empId.includes(employeeFilter);
             });
         }
 
-        // Apply status filter
+        // Apply approval status filter
         if (statusFilter) {
-            filtered = filtered.filter((record: any) => record.status_ID === statusFilter);
+            filtered = filtered.filter((record: any) => record.approvalStatus === statusFilter);
         }
 
-        // Apply department filter
-        if (departmentFilter) {
+        // Apply time type filter (search in description or code)
+        if (timeTypeFilter) {
             filtered = filtered.filter((record: any) => {
-                const dept = record.department?.toLowerCase() || "";
-                return dept.includes(departmentFilter);
+                const typeDesc = record.timeTypeDescription?.toLowerCase() || "";
+                const typeCode = record.timeType?.toLowerCase() || "";
+                return typeDesc.includes(timeTypeFilter) || typeCode.includes(timeTypeFilter);
             });
         }
 
-        // Apply start date from filter
-        if (startDateFromFilter) {
+        // Apply date from filter
+        if (dateFromFilter) {
             filtered = filtered.filter((record: any) => {
-                const startDate = record.startDate || "";
-                return startDate >= startDateFromFilter;
+                const eventDate = record.eventDate || "";
+                return eventDate >= dateFromFilter;
             });
         }
 
-        // Apply start date to filter
-        if (startDateToFilter) {
+        // Apply date to filter
+        if (dateToFilter) {
             filtered = filtered.filter((record: any) => {
-                const startDate = record.startDate || "";
-                return startDate <= startDateToFilter;
+                const eventDate = record.eventDate || "";
+                return eventDate <= dateToFilter;
             });
         }
 
@@ -233,15 +233,15 @@ export default class WorkAssignmentController extends BaseController {
         // Clear filter controls
         const employeeInput = this.byId("idEmployeeInput") as Input;
         const statusSelect = this.byId("idStatusSelect") as Select;
-        const departmentInput = this.byId("idDepartmentInput") as Input;
-        const startDateFromPicker = this.byId("idStartDateFromInput") as DatePicker;
-        const startDateToPicker = this.byId("idStartDateToInput") as DatePicker;
+        const timeTypeInput = this.byId("idTimeTypeInput") as Input;
+        const dateFromPicker = this.byId("idDateFromInput") as DatePicker;
+        const dateToPicker = this.byId("idDateToInput") as DatePicker;
 
         if (employeeInput) employeeInput.setValue("");
         if (statusSelect) statusSelect.setSelectedKey("");
-        if (departmentInput) departmentInput.setValue("");
-        if (startDateFromPicker) startDateFromPicker.setValue("");
-        if (startDateToPicker) startDateToPicker.setValue("");
+        if (timeTypeInput) timeTypeInput.setValue("");
+        if (dateFromPicker) dateFromPicker.setValue("");
+        if (dateToPicker) dateToPicker.setValue("");
 
         this.applyFilters();
     }
@@ -305,21 +305,19 @@ export default class WorkAssignmentController extends BaseController {
         const assignment = oContext.getObject();
 
         const details = `
-Employee: ${assignment.employeeName || 'N/A'} (${assignment.employeeId})
-Position: ${assignment.position || 'N/A'}
-Department: ${assignment.department || 'N/A'}
-Start Date: ${assignment.startDate || 'N/A'}
-End Date: ${assignment.endDate || 'N/A'}
-Status: ${assignment.status_ID || 'N/A'}
-Hours/Week: ${assignment.hoursPerWeek || 'N/A'}
-Project: ${assignment.projectName || 'N/A'} (${assignment.projectCode || 'N/A'})
-Cost Center: ${assignment.costCenter || 'N/A'}
-Manager: ${assignment.managerEmail || 'N/A'}
-Assignment Type: ${assignment.assignmentType || 'N/A'}
+Employee ID: ${assignment.employeeId || 'N/A'}
+Date: ${assignment.eventDate || 'N/A'}
+Time: ${assignment.startTime || 'N/A'} - ${assignment.endTime || 'N/A'}
+
+Time Type: ${assignment.timeTypeDescription || 'N/A'}
+Time Type Code: ${assignment.timeType || 'N/A'}
+Approval Status: ${assignment.approvalStatus || 'N/A'}
+
+SF Assignment ID: ${assignment.sfAssignmentId || 'N/A'}
         `.trim();
 
         MessageBox.information(details, {
-            title: "Work Assignment Details"
+            title: "Leave / Assignment Details"
         });
     }
 
@@ -410,18 +408,16 @@ Assignment Type: ${assignment.assignmentType || 'N/A'}
     }
 
     /**
-     * Format status state for ObjectStatus
+     * Format approval status state for ObjectStatus
      */
-    public formatStatusState(status: string): string {
+    public formatApprovalState(status: string): string {
         switch (status) {
-            case "ACTIVE":
+            case "APPROVED":
                 return "Success";
-            case "COMPLETED":
-                return "Information";
-            case "CANCELLED":
-                return "Error";
-            case "ON_HOLD":
+            case "PENDING":
                 return "Warning";
+            case "REJECTED":
+                return "Error";
             default:
                 return "None";
         }

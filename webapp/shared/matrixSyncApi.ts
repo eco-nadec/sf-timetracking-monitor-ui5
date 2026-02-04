@@ -15,10 +15,14 @@ export interface MatrixSyncBatch {
     totalEvents: number;
     eventsSucceeded: number;
     eventsFailed: number;
+    eventsSkipped?: number;
+    eventsTrimmed?: number;
+    eventsParked?: number;
     startedAt: string;
     completedAt?: string;
     errorMessage?: string;
     canResume?: boolean;
+    matrixSource?: string;
 }
 
 export interface MatrixSyncProgress {
@@ -173,6 +177,77 @@ export default class MatrixSyncAPI {
 
         } catch (error) {
             console.error("[MatrixSyncAPI] receiveMatrixAttendance failed:", error);
+            return { success: false, error: String(error) };
+        }
+    }
+
+    /**
+     * Retry parked Matrix items - called when WA approval status may have changed
+     * @param batchId - Optional: specific batch to retry. If not provided, retries all parked items.
+     */
+    public static async retryParkedItems(batchId?: string): Promise<ApiResponse<{
+        success: boolean;
+        retriedCount: number;
+        newBatchId: string;
+        message: string;
+    }>> {
+        try {
+            const url = `${this.baseURL}/retryParkedMatrixItems`;
+            const response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ batchId: batchId || null })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            return { success: true, data: data };
+
+        } catch (error) {
+            console.error("[MatrixSyncAPI] retryParkedItems failed:", error);
+            return { success: false, error: String(error) };
+        }
+    }
+
+    /**
+     * Get all Matrix sync items across all batches for the report view
+     * This method fetches items with their parent batch info and matrix event details
+     */
+    public static async getMatrixSyncReport(): Promise<ApiResponse<any[]>> {
+        try {
+            // Query MatrixSyncItems with $expand to get batch info and matrix event details
+            const url = `${this.baseURL}/MatrixSyncItems?$expand=syncBatch($select=batchNumber),matrixEvent($select=empId,checkType,checkedTime,originalRequestJson)&$orderby=createdAt desc`;
+
+            console.log("[MatrixSyncAPI] getMatrixSyncReport URL:", url);
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            const items = data.value || [];
+
+            // Flatten the batch and event info into each item for easier display
+            const enrichedItems = items.map((item: any) => ({
+                ...item,
+                batchId: item.syncBatch_ID,
+                batchNumber: item.syncBatch?.batchNumber || 0,
+                employeeId: item.matrixEvent?.empId || "",
+                checkType: item.matrixEvent?.checkType || "",
+                checkedTime: item.matrixEvent?.checkedTime || "",
+                eventDateTime: item.matrixEvent?.checkedTime || "",
+                originalRequestJson: item.matrixEvent?.originalRequestJson || item.originalRequestJson || ""
+            }));
+
+            return { success: true, data: enrichedItems };
+
+        } catch (error) {
+            console.error("[MatrixSyncAPI] getMatrixSyncReport failed:", error);
             return { success: false, error: String(error) };
         }
     }

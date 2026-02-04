@@ -93,9 +93,12 @@ export default class MatrixSyncMonitorController extends BaseController {
     /**
      * Apply filters and update table
      */
-    private applyFilters(): void {
+    private applyFilters(selectedDate?: string): void {
         const model = this.getViewModel("matrixSync");
         const allBatches = model.getProperty("/allSyncBatches") as MatrixSyncBatch[];
+
+        console.log("[MatrixSyncMonitor] applyFilters called with date:", selectedDate);
+        console.log("[MatrixSyncMonitor] Total batches:", allBatches?.length);
 
         if (!allBatches || allBatches.length === 0) {
             model.setProperty("/filteredBatches", []);
@@ -103,38 +106,18 @@ export default class MatrixSyncMonitorController extends BaseController {
             return;
         }
 
-        // Get filter values
-        const statusSelect = this.byId("idMatrixStatusSelect") as Select;
-        const startedFromPicker = this.byId("idMatrixStartedFromDatePicker") as DatePicker;
-        const startedToPicker = this.byId("idMatrixStartedToDatePicker") as DatePicker;
-
-        const statusFilter = statusSelect?.getSelectedKey() || "ALL";
-        const startedFrom = startedFromPicker?.getValue() || "";
-        const startedTo = startedToPicker?.getValue() || "";
-
-        // Apply filters
         let filtered = allBatches;
 
-        // Status filter
-        if (statusFilter && statusFilter !== "ALL") {
-            filtered = filtered.filter(batch => batch.status === statusFilter);
-        }
-
-        // Date from filter
-        if (startedFrom) {
+        // Date filter (exact match)
+        if (selectedDate) {
             filtered = filtered.filter(batch => {
                 const batchDate = batch.startedAt?.split('T')[0] || "";
-                return batchDate >= startedFrom;
+                console.log("[MatrixSyncMonitor] Comparing:", batchDate, "===", selectedDate, "Result:", batchDate === selectedDate);
+                return batchDate === selectedDate;
             });
         }
 
-        // Date to filter
-        if (startedTo) {
-            filtered = filtered.filter(batch => {
-                const batchDate = batch.startedAt?.split('T')[0] || "";
-                return batchDate <= startedTo;
-            });
-        }
+        console.log("[MatrixSyncMonitor] Filtered batches:", filtered.length);
 
         model.setProperty("/filteredBatches", filtered);
         model.setProperty("/currentPage", 1); // Reset to first page
@@ -179,24 +162,33 @@ export default class MatrixSyncMonitorController extends BaseController {
     }
 
     /**
-     * Filter button press handler
+     * Quick date search handler
      */
-    public onSearchButtonPress(): void {
-        this.applyFilters();
+    public onQuickDateSearch(event: Event): void {
+        const datePicker = event.getSource() as DatePicker;
+        const selectedDate = datePicker.getValue();
+
+        console.log("[MatrixSyncMonitor] Date picker changed, value:", selectedDate);
+
+        if (!selectedDate) {
+            console.log("[MatrixSyncMonitor] No date selected, showing all batches");
+            this.applyFilters();
+            return;
+        }
+
+        // Apply filters with selected date
+        this.applyFilters(selectedDate);
     }
 
     /**
-     * Clear filters button press handler
+     * Clear date search
      */
-    public onClearFilters(): void {
-        const statusSelect = this.byId("idMatrixStatusSelect") as Select;
-        const startedFromPicker = this.byId("idMatrixStartedFromDatePicker") as DatePicker;
-        const startedToPicker = this.byId("idMatrixStartedToDatePicker") as DatePicker;
+    public onClearDateSearch(): void {
+        const quickDatePicker = this.byId("idQuickDatePicker") as DatePicker;
 
-        if (statusSelect) statusSelect.setSelectedKey("ALL");
-        if (startedFromPicker) startedFromPicker.setValue("");
-        if (startedToPicker) startedToPicker.setValue("");
+        if (quickDatePicker) quickDatePicker.setValue("");
 
+        // Apply filters without date filter (show all)
         this.applyFilters();
     }
 
@@ -381,6 +373,13 @@ export default class MatrixSyncMonitorController extends BaseController {
         this.navTo("RouteHome");
     }
 
+    /**
+     * Navigate to Matrix Sync Report page
+     */
+    public onOpenSyncReport(): void {
+        this.navTo("RouteMatrixSyncReport");
+    }
+
     public async onRefresh(): Promise<void> {
         await this.loadData();
         this.showMessageToast("Data refreshed");
@@ -397,7 +396,10 @@ export default class MatrixSyncMonitorController extends BaseController {
             case "FAILED":
                 return "Error";
             case "PARTIALLY_FAILED":
+            case "HAS_PARKED":
                 return "Warning";
+            case "RETRIED":
+                return "None";
             default:
                 return "None";
         }
@@ -472,32 +474,29 @@ export default class MatrixSyncMonitorController extends BaseController {
     }
 
     public async onViewDetails(event: Event): Promise<void> {
-        const source = event.getSource();
-        const context = source.getBindingContext("matrixSync");
+        console.log("[MatrixSyncMonitor] onViewDetails called");
 
-        if (!context) return;
+        const source = event.getSource();
+        console.log("[MatrixSyncMonitor] Source:", source);
+
+        const context = source.getBindingContext("matrixSync");
+        console.log("[MatrixSyncMonitor] Context:", context);
+
+        if (!context) {
+            console.warn("[MatrixSyncMonitor] No context found");
+            return;
+        }
 
         const batchId = context.getProperty("batchId");
+        console.log("[MatrixSyncMonitor] Navigating to details with batchId:", batchId);
 
-        if (!batchId) return;
-
-        try {
-            this.setBusy(true);
-
-            // Load batch details
-            const result = await MatrixSyncAPI.getMatrixSyncBatchDetails(batchId);
-
-            if (result.success && result.data) {
-                await this.openDetailsDialog(result.data);
-            } else {
-                this.showError("Failed to load batch details");
-            }
-        } catch (error) {
-            console.error("[MatrixSyncMonitor] Failed to load batch details:", error);
-            this.showError("Failed to load batch details");
-        } finally {
-            this.setBusy(false);
+        if (!batchId) {
+            console.warn("[MatrixSyncMonitor] No batchId found");
+            return;
         }
+
+        // Navigate to details page instead of opening dialog
+        this.navTo("RouteMatrixSyncDetails", { batchId: batchId });
     }
 
     private async openDetailsDialog(batchDetails: any): Promise<void> {

@@ -1,0 +1,193 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.ParkedTimesheet.ParkedTimesheet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    height="100%">
+
+    <Page
+        title="Parked Timesheets"
+        showNavButton="true"
+        navButtonPress="onNavBack"
+        enableScrolling="false">
+
+        <headerContent>
+            <Button
+                icon="sap-icon://refresh"
+                tooltip="Refresh"
+                press="onRefresh" />
+            <Button
+                text="Retry All"
+                icon="sap-icon://synchronize"
+                press="onRetryAll"
+                type="Emphasized"
+                enabled="{= ${parked>/parkedCount} > 0 }" />
+        </headerContent>
+
+        <content>
+            <VBox height="100%" fitContainer="true">
+                <!-- Filter Toolbar -->
+                <Toolbar>
+                    <Label text="Employee ID:" class="sapUiSmallMarginEnd" />
+                    <Input
+                        id="idEmployeeIdFilter"
+                        placeholder="e.g. 30109"
+                        width="8rem"
+                        submit="onApplyFilters" />
+
+                    <ToolbarSeparator />
+
+                    <Label text="Date Range:" class="sapUiSmallMarginEnd" />
+                    <DatePicker
+                        id="idFromDateFilter"
+                        displayFormat="yyyy-MM-dd"
+                        valueFormat="yyyy-MM-dd"
+                        placeholder="From"
+                        width="10rem" />
+                    <DatePicker
+                        id="idToDateFilter"
+                        displayFormat="yyyy-MM-dd"
+                        valueFormat="yyyy-MM-dd"
+                        placeholder="To"
+                        width="10rem" />
+
+                    <ToolbarSeparator />
+
+                    <Label text="Check Type:" class="sapUiSmallMarginEnd" />
+                    <Select
+                        id="idCheckTypeFilter"
+                        width="8rem">
+                        <core:Item key="" text="All" />
+                        <core:Item key="In" text="Check In" />
+                        <core:Item key="Out" text="Check Out" />
+                    </Select>
+
+                    <ToolbarSeparator />
+
+                    <CheckBox
+                        id="idShowCompletedCheckbox"
+                        text="Show Completed"
+                        selected="false"
+                        select="onShowCompletedChange" />
+
+                    <ToolbarSpacer />
+
+                    <Button
+                        text="Apply"
+                        icon="sap-icon://filter"
+                        press="onApplyFilters"
+                        type="Emphasized" />
+                    <Button
+                        icon="sap-icon://decline"
+                        tooltip="Clear Filters"
+                        press="onClearFilters" />
+                </Toolbar>
+
+                <!-- Summary Bar -->
+                <Toolbar class="sapUiTinyMarginTop">
+                    <Title text="{parked>/resultsCountText}" level="H2" />
+                    <ToolbarSpacer />
+                    <ObjectStatus
+                        text="PARKED: {parked>/parkedCount}"
+                        state="Warning"
+                        class="sapUiSmallMarginEnd" />
+                    <ObjectStatus
+                        text="COMPLETED: {parked>/completedCount}"
+                        state="Success"
+                        visible="{parked>/showCompleted}" />
+                </Toolbar>
+
+                <!-- Table -->
+                <Table
+                    id="idParkedTimesheetsTable"
+                    items="{parked>/parkedItems}"
+                    mode="None"
+                    noDataText="No parked timesheets found."
+                    busyIndicatorDelay="0"
+                    busy="{parked>/isLoading}"
+                    growing="true"
+                    growingThreshold="50"
+                    fixedLayout="false"
+                    class="sapUiSmallMarginBeginEnd">
+                    <columns>
+                        <Column>
+                            <Text text="Employee ID" />
+                        </Column>
+                        <Column>
+                            <Text text="Event Date" />
+                        </Column>
+                        <Column hAlign="Center">
+                            <Text text="Check Type" />
+                        </Column>
+                        <Column>
+                            <Text text="Time" />
+                        </Column>
+                        <Column>
+                            <Text text="WA Type" />
+                        </Column>
+                        <Column hAlign="Center">
+                            <Text text="WA Status" />
+                        </Column>
+                        <Column>
+                            <Text text="Parked At" />
+                        </Column>
+                        <Column hAlign="Center">
+                            <Text text="Retry #" />
+                        </Column>
+                        <Column hAlign="Center">
+                            <Text text="Status" />
+                        </Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem
+                            type="Active"
+                            press="onItemPress">
+                            <cells>
+                                <!-- Employee ID -->
+                                <Text text="{parked>employeeId}" />
+
+                                <!-- Event Date -->
+                                <Text text="{parked>eventDate}" />
+
+                                <!-- Check Type -->
+                                <ObjectStatus
+                                    text="{parked>checkType}"
+                                    state="{= ${parked>checkType} === 'In' ? 'Success' : 'Information' }" />
+
+                                <!-- Time -->
+                                <Text text="{
+                                    path: 'parked>checkedTime',
+                                    formatter: '.formatTime'
+                                }" />
+
+                                <!-- WA Type -->
+                                <Text text="{parked>overlappingWATimeTypeName}" />
+
+                                <!-- WA Approval Status -->
+                                <ObjectStatus
+                                    text="{parked>parkedWAApprovalStatus}"
+                                    state="{= ${parked>parkedWAApprovalStatus} === 'APPROVED' ? 'Success' : ${parked>parkedWAApprovalStatus} === 'REJECTED' ? 'Error' : 'Warning' }" />
+
+                                <!-- Parked At -->
+                                <Text text="{
+                                    path: 'parked>parkedAt',
+                                    formatter: '.formatDateTime'
+                                }" />
+
+                                <!-- Retry Count -->
+                                <ObjectNumber
+                                    number="{parked>retryCount}"
+                                    state="{= ${parked>retryCount} > 2 ? 'Error' : ${parked>retryCount} > 0 ? 'Warning' : 'None' }" />
+
+                                <!-- Status -->
+                                <ObjectStatus
+                                    text="{parked>status}"
+                                    state="{= ${parked>status} === 'COMPLETED' ? 'Success' : ${parked>status} === 'FAILED' ? 'Error' : ${parked>status} === 'RETRYING' ? 'Information' : 'Warning' }" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

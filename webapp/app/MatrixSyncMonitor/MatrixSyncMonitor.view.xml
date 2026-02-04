@@ -18,6 +18,11 @@
                 tooltip="Refresh"
                 press="onRefresh" />
             <Button
+                text="Sync Report"
+                icon="sap-icon://table-view"
+                press="onOpenSyncReport"
+                type="Transparent" />
+            <Button
                 text="Post JSON to SF"
                 icon="sap-icon://upload"
                 press="onOpenPostJSONDialog"
@@ -25,60 +30,24 @@
         </headerContent>
 
         <content>
-            <VBox height="100%">
-                <!-- FilterBar -->
-                <fb:FilterBar
-                    id="idMatrixSyncFilterBar"
-                    search="onSearchButtonPress"
-                    clear="onClearFilters">
-                    <fb:filterGroupItems>
-                        <!-- Status Filter -->
-                        <fb:FilterGroupItem
-                            groupName="Group1"
-                            name="Status"
-                            label="Status">
-                            <fb:control>
-                                <Select id="idMatrixStatusSelect">
-                                    <core:Item key="ALL" text="All" />
-                                    <core:Item key="IN_PROGRESS" text="In Progress" />
-                                    <core:Item key="COMPLETED" text="Completed" />
-                                    <core:Item key="FAILED" text="Failed" />
-                                    <core:Item key="PARTIALLY_FAILED" text="Partially Failed" />
-                                    <core:Item key="PENDING" text="Pending" />
-                                    <core:Item key="QUEUED" text="Queued" />
-                                </Select>
-                            </fb:control>
-                        </fb:FilterGroupItem>
-
-                        <!-- Date From Filter -->
-                        <fb:FilterGroupItem
-                            groupName="Group1"
-                            name="DateFrom"
-                            label="Started From">
-                            <fb:control>
-                                <DatePicker
-                                    id="idMatrixStartedFromDatePicker"
-                                    displayFormat="yyyy-MM-dd"
-                                    valueFormat="yyyy-MM-dd"
-                                    placeholder="Select Date From" />
-                            </fb:control>
-                        </fb:FilterGroupItem>
-
-                        <!-- Date To Filter -->
-                        <fb:FilterGroupItem
-                            groupName="Group1"
-                            name="DateTo"
-                            label="Started To">
-                            <fb:control>
-                                <DatePicker
-                                    id="idMatrixStartedToDatePicker"
-                                    displayFormat="yyyy-MM-dd"
-                                    valueFormat="yyyy-MM-dd"
-                                    placeholder="Select Date To" />
-                            </fb:control>
-                        </fb:FilterGroupItem>
-                    </fb:filterGroupItems>
-                </fb:FilterBar>
+            <VBox height="100%" fitContainer="true">
+                <!-- Date Search Toolbar -->
+                <Toolbar>
+                    <Label text="Search by Date:" class="sapUiSmallMarginEnd" />
+                    <DatePicker
+                        id="idQuickDatePicker"
+                        displayFormat="yyyy-MM-dd"
+                        valueFormat="yyyy-MM-dd"
+                        placeholder="Select a date"
+                        width="12rem"
+                        change="onQuickDateSearch" />
+                    <Button
+                        icon="sap-icon://decline"
+                        tooltip="Clear Date"
+                        type="Transparent"
+                        press="onClearDateSearch" />
+                    <ToolbarSpacer />
+                </Toolbar>
 
                 <!-- Results Count -->
                 <Toolbar>
@@ -86,25 +55,28 @@
                 </Toolbar>
 
                 <!-- Table with ScrollContainer -->
-                <ScrollContainer
-                    height="100%"
-                    width="100%">
-                    <Table
-                        id="idMatrixSyncBatchesTable"
-                        items="{matrixSync>/syncBatches}"
-                        mode="SingleSelectMaster"
-                        noDataText="No Matrix sync batches found. Click 'Post JSON to SF' to start a new sync."
-                        busyIndicatorDelay="0"
-                        busy="{matrixSync>/isLoading}">
+                <VBox height="100%" width="100%" class="sapUiSmallMargin">
+                    <ScrollContainer
+                        height="100%"
+                        width="100%"
+                        vertical="true"
+                        horizontal="true">
+                        <Table
+                            id="idMatrixSyncBatchesTable"
+                            items="{matrixSync>/syncBatches}"
+                            mode="None"
+                            itemPress="onViewDetails"
+                            noDataText="No Matrix sync batches found. Click 'Post JSON to SF' to start a new sync."
+                            busyIndicatorDelay="0"
+                            busy="{matrixSync>/isLoading}"
+                            growing="true"
+                            growingThreshold="20">
                         <columns>
                             <Column width="8rem" minScreenWidth="Tablet" demandPopin="true">
                                 <Text text="Batch #" />
                             </Column>
                             <Column width="10rem" minScreenWidth="Desktop" demandPopin="true">
-                                <Text text="Status" />
-                            </Column>
-                            <Column width="8rem" minScreenWidth="Desktop" demandPopin="true" hAlign="End">
-                                <Text text="Progress" />
+                                <Text text="Source" />
                             </Column>
                             <Column width="10rem" minScreenWidth="Desktop" demandPopin="true" hAlign="End">
                                 <Text text="Events" />
@@ -115,6 +87,12 @@
                             <Column width="8rem" minScreenWidth="Desktop" demandPopin="true" hAlign="End">
                                 <Text text="Failed" />
                             </Column>
+                            <Column width="8rem" minScreenWidth="Desktop" demandPopin="true" hAlign="End">
+                                <Text text="Skipped" />
+                            </Column>
+                            <Column width="8rem" minScreenWidth="Desktop" demandPopin="true" hAlign="End">
+                                <Text text="Parked" />
+                            </Column>
                             <Column width="15rem" minScreenWidth="Tablet" demandPopin="true">
                                 <Text text="Started At" />
                             </Column>
@@ -124,40 +102,16 @@
                             <Column width="10rem" minScreenWidth="Desktop" demandPopin="true">
                                 <Text text="Duration" />
                             </Column>
-                            <Column width="12rem">
-                                <Text text="Actions" />
-                            </Column>
                         </columns>
                         <items>
-                            <ColumnListItem type="Active">
+                            <ColumnListItem type="Active" press="onViewDetails">
                                 <cells>
                                     <!-- Batch Number -->
                                     <ObjectNumber
                                         number="{matrixSync>batchNumber}" />
 
-                                    <!-- Status -->
-                                    <ObjectStatus
-                                        text="{matrixSync>status}"
-                                        state="{
-                                            path: 'matrixSync>status',
-                                            formatter: '.formatStatusState'
-                                        }" />
-
-                                    <!-- Progress -->
-                                    <VBox>
-                                        <ProgressIndicator
-                                            percentValue="{matrixSync>progressPercent}"
-                                            displayValue="{matrixSync>progressPercent}%"
-                                            state="{
-                                                path: 'matrixSync>status',
-                                                formatter: '.getProgressState'
-                                            }"
-                                            visible="{= ${matrixSync>status} === 'IN_PROGRESS' || ${matrixSync>status} === 'PENDING' }" />
-                                        <Text
-                                            text="{matrixSync>eventsProcessed}/{matrixSync>totalEvents}"
-                                            visible="{= ${matrixSync>totalEvents} > 0 }"
-                                            class="sapUiTinyMarginTop" />
-                                    </VBox>
+                                    <!-- Source -->
+                                    <Text text="{matrixSync>matrixSource}" />
 
                                     <!-- Total Events -->
                                     <ObjectNumber
@@ -174,6 +128,16 @@
                                     <ObjectNumber
                                         number="{matrixSync>eventsFailed}"
                                         state="{= ${matrixSync>eventsFailed} > 0 ? 'Error' : 'None' }" />
+
+                                    <!-- Skipped -->
+                                    <ObjectNumber
+                                        number="{matrixSync>eventsSkipped}"
+                                        state="Warning" />
+
+                                    <!-- Parked -->
+                                    <ObjectNumber
+                                        number="{matrixSync>eventsParked}"
+                                        state="{= ${matrixSync>eventsParked} > 0 ? 'Warning' : 'None' }" />
 
                                     <!-- Started At -->
                                     <Text text="{
@@ -195,29 +159,12 @@
                                         ],
                                         formatter: '.formatDuration'
                                     }" />
-
-                                    <!-- Actions -->
-                                    <HBox>
-                                        <Button
-                                            icon="sap-icon://restart"
-                                            tooltip="Resume Sync"
-                                            type="Emphasized"
-                                            press="onResume"
-                                            visible="{
-                                                path: 'matrixSync>status',
-                                                formatter: '.isResumable'
-                                            }"
-                                            class="sapUiTinyMarginEnd" />
-                                        <Button
-                                            icon="sap-icon://detail-view"
-                                            tooltip="View Details"
-                                            press="onViewDetails" />
-                                    </HBox>
                                 </cells>
                             </ColumnListItem>
                         </items>
                     </Table>
                 </ScrollContainer>
+                </VBox>
 
                 <!-- Pagination Toolbar -->
                 <Toolbar>
