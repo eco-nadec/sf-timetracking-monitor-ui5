@@ -167,6 +167,11 @@
           "name": "RouteMatrixSyncReport",
           "pattern": "MatrixSyncReport",
           "target": "TargetMatrixSyncReport"
+        },
+        {
+          "name": "RouteSettings",
+          "pattern": "Settings",
+          "target": "TargetSettings"
         }
       ],
       "targets": {
@@ -234,6 +239,11 @@
           "viewType": "XML",
           "viewId": "MatrixSyncReport",
           "viewName": "MatrixSyncReport/MatrixSyncReport"
+        },
+        "TargetSettings": {
+          "viewType": "XML",
+          "viewId": "Settings",
+          "viewName": "Settings/Settings"
         }
       }
     }

@@ -455,6 +455,13 @@ export default class HomeController extends BaseController {
     }
 
     /**
+     * Navigate to Settings page
+     */
+    public onSettingsPress(): void {
+        this.navTo("RouteSettings");
+    }
+
+    /**
      * Clean up on exit
      */
     public onExit(): void {

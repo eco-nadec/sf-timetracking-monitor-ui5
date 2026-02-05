@@ -187,6 +187,17 @@
                                 </TileContent>
                             </GenericTile>
 
+                            <GenericTile
+                                id="settingsTile"
+                                class="homeTile"
+                                header="Settings"
+                                subheader="Cutoff configuration"
+                                press="onSettingsPress">
+                                <TileContent id="settingsTileContent">
+                                    <ImageContent id="settingsIcon" src="sap-icon://action-settings" />
+                                </TileContent>
+                            </GenericTile>
+
                         </FlexBox>
                     </Panel>
 

@@ -1,0 +1,141 @@
+<mvc:View
+    controllerName="timeTracking.monitor.app.Settings.Settings"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:fcard="sap.f.cards"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:core="sap.ui.core"
+    height="100%">
+
+    <Page
+        title="Settings"
+        showNavButton="true"
+        navButtonPress="onNavBack"
+        enableScrolling="true">
+
+        <headerContent>
+            <Button
+                icon="sap-icon://save"
+                text="Save"
+                press="onSaveSettings"
+                type="Emphasized" />
+        </headerContent>
+
+        <content>
+            <VBox class="sapUiMediumMargin">
+                <!-- Cutoff Settings Card -->
+                <f:Card class="sapUiMediumMarginBottom">
+                    <f:header>
+                        <fcard:Header
+                            title="Cutoff Date Settings"
+                            subtitle="Configure when parked timesheets are automatically processed" />
+                    </f:header>
+                    <f:content>
+                        <VBox class="sapUiSmallMargin">
+                            <form:SimpleForm
+                                editable="true"
+                                layout="ResponsiveGridLayout"
+                                labelSpanXL="4"
+                                labelSpanL="4"
+                                labelSpanM="4"
+                                labelSpanS="12"
+                                emptySpanXL="0"
+                                emptySpanL="0"
+                                emptySpanM="0"
+                                emptySpanS="0"
+                                columnsXL="1"
+                                columnsL="1"
+                                columnsM="1">
+
+                                <Label text="Cutoff Day of Month" />
+                                <StepInput
+                                    id="idCutoffDayInput"
+                                    value="{settings>/cutoffDay}"
+                                    min="1"
+                                    max="28"
+                                    step="1"
+                                    width="10rem"
+                                    description="Day (1-28)" />
+
+                                <Label text="" />
+                                <Text text="When this day arrives, all parked timesheets from the previous month will be eligible for processing." class="sapUiSmallMarginTop" />
+
+                            </form:SimpleForm>
+
+                            <!-- Information Panel -->
+                            <MessageStrip
+                                text="Cutoff processing will: (1) Cancel pending Work Assignments in SuccessFactors, (2) Post the parked timesheets to SF. This is typically run after the approval deadline has passed."
+                                type="Information"
+                                showIcon="true"
+                                class="sapUiMediumMarginTop" />
+
+                            <!-- Example -->
+                            <Panel
+                                headerText="Example"
+                                expandable="true"
+                                expanded="false"
+                                class="sapUiSmallMarginTop">
+                                <content>
+                                    <VBox class="sapUiSmallMargin">
+                                        <Text text="If cutoff day is set to 15:" />
+                                        <Text text="- On February 15 (or later), January's parked items become eligible" class="sapUiTinyMarginTop" />
+                                        <Text text="- On March 15 (or later), February's parked items become eligible" />
+                                        <Text text="" />
+                                        <Text text="Note: Processing is manual - use the 'Process Cutoff' button on the Parked Timesheets page to execute." class="sapUiTinyMarginTop" />
+                                    </VBox>
+                                </content>
+                            </Panel>
+                        </VBox>
+                    </f:content>
+                </f:Card>
+
+                <!-- Current Status Card -->
+                <f:Card>
+                    <f:header>
+                        <fcard:Header
+                            title="Current Status"
+                            subtitle="Cutoff processing overview" />
+                    </f:header>
+                    <f:content>
+                        <VBox class="sapUiSmallMargin">
+                            <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+                                <Label text="Current Cutoff Day:" class="sapUiSmallMarginEnd" />
+                                <ObjectNumber
+                                    number="{settings>/cutoffDay}"
+                                    unit="of month"
+                                    state="Information" />
+                            </HBox>
+
+                            <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+                                <Label text="Target Month for Processing:" class="sapUiSmallMarginEnd" />
+                                <Text text="{settings>/targetMonth}" />
+                            </HBox>
+
+                            <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+                                <Label text="Cutoff Active:" class="sapUiSmallMarginEnd" />
+                                <ObjectStatus
+                                    text="{= ${settings>/isCutoffActive} ? 'Yes' : 'No'}"
+                                    state="{= ${settings>/isCutoffActive} ? 'Success' : 'Warning'}" />
+                            </HBox>
+
+                            <HBox alignItems="Center">
+                                <Label text="Eligible Items:" class="sapUiSmallMarginEnd" />
+                                <ObjectNumber
+                                    number="{settings>/eligibleItemsCount}"
+                                    state="{= ${settings>/eligibleItemsCount} > 0 ? 'Warning' : 'Success'}" />
+                            </HBox>
+
+                            <Button
+                                text="Refresh Status"
+                                icon="sap-icon://refresh"
+                                press="onRefreshStatus"
+                                type="Transparent"
+                                class="sapUiMediumMarginTop" />
+                        </VBox>
+                    </f:content>
+                </f:Card>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

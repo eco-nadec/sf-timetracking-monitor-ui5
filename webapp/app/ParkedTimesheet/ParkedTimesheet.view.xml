@@ -20,8 +20,18 @@
                 text="Retry All"
                 icon="sap-icon://synchronize"
                 press="onRetryAll"
-                type="Emphasized"
+                type="Transparent"
                 enabled="{= ${parked>/parkedCount} > 0 }" />
+            <Button
+                text="Process Cutoff"
+                icon="sap-icon://process"
+                press="onProcessCutoff"
+                type="Accept"
+                tooltip="Process cutoff for previous month's parked items" />
+            <Button
+                icon="sap-icon://action-settings"
+                tooltip="Settings"
+                press="onOpenSettings" />
         </headerContent>
 
         <content>

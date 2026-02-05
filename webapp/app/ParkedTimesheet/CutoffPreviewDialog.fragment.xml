@@ -1,0 +1,110 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog
+        id="idCutoffPreviewDialog"
+        title="Cutoff Processing Preview"
+        contentWidth="60rem"
+        contentHeight="30rem"
+        draggable="true"
+        resizable="true">
+
+        <customHeader>
+            <Bar>
+                <contentMiddle>
+                    <Title text="Cutoff Processing Preview" />
+                </contentMiddle>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <VBox height="100%" class="sapUiSmallMargin">
+                <!-- Info Section -->
+                <MessageStrip
+                    text="The following parked timesheets from {cutoff>/targetMonth} will be processed. For each item: (1) The pending Work Assignment will be cancelled in SF, (2) The timesheet will be posted to SF."
+                    type="Information"
+                    showIcon="true"
+                    class="sapUiSmallMarginBottom" />
+
+                <!-- Summary -->
+                <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+                    <ObjectStatus
+                        title="Total Items"
+                        text="{cutoff>/previewItems/length}"
+                        state="Warning"
+                        class="sapUiMediumMarginEnd" />
+                    <ObjectStatus
+                        title="Cutoff Day"
+                        text="{cutoff>/cutoffDay}"
+                        state="Information"
+                        class="sapUiMediumMarginEnd" />
+                    <ObjectStatus
+                        title="Target Month"
+                        text="{cutoff>/targetMonth}"
+                        state="Information" />
+                </HBox>
+
+                <!-- Preview Table -->
+                <Table
+                    items="{cutoff>/previewItems}"
+                    mode="None"
+                    noDataText="No items eligible for cutoff processing"
+                    growing="true"
+                    growingThreshold="50">
+                    <columns>
+                        <Column>
+                            <Text text="Employee ID" />
+                        </Column>
+                        <Column>
+                            <Text text="Event Date" />
+                        </Column>
+                        <Column hAlign="Center">
+                            <Text text="Check Type" />
+                        </Column>
+                        <Column>
+                            <Text text="WA ID" />
+                        </Column>
+                        <Column>
+                            <Text text="WA Type" />
+                        </Column>
+                        <Column hAlign="Center">
+                            <Text text="WA Status" />
+                        </Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text text="{cutoff>employeeId}" />
+                                <Text text="{cutoff>eventDate}" />
+                                <ObjectStatus
+                                    text="{cutoff>checkType}"
+                                    state="{= ${cutoff>checkType} === 'In' ? 'Success' : 'Information' }" />
+                                <Text text="{cutoff>overlappingWAId}" />
+                                <Text text="{cutoff>overlappingWATimeTypeName}" />
+                                <ObjectStatus
+                                    text="{cutoff>parkedWAApprovalStatus}"
+                                    state="Warning" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </content>
+
+        <beginButton>
+            <Button
+                text="Process Cutoff"
+                type="Accept"
+                icon="sap-icon://process"
+                press="onExecuteCutoffProcessing"
+                enabled="{= ${cutoff>/previewItems}.length > 0 }" />
+        </beginButton>
+
+        <endButton>
+            <Button
+                text="Cancel"
+                press="onCloseCutoffPreviewDialog" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

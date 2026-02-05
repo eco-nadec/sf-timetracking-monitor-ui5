@@ -9,7 +9,8 @@ import {
     UserInfo, LoginResponse, ApiResponse, Statistics, SyncResult, SyncProgress, SyncBatch, SyncHistoryItem,
     DetectedConflict, ConflictDetails, ConflictDetectionBatch, ConflictResolutionResult, BatchResolutionResult,
     WorkAssignment, EmployeeTimeTracking, DirectConflict, DirectResolutionResult,
-    ParkedTimesheet, RetryParkedResult, RetryAllParkedResult
+    ParkedTimesheet, RetryParkedResult, RetryAllParkedResult,
+    CutoffSettings, CutoffPreviewItem, CutoffProcessResult, CutoffProgress, CutoffBatchDetails, CutoffHistoryItem
 } from "./types";
 
 export class Apis {
@@ -1019,6 +1020,168 @@ export class Apis {
             return {
                 success: false,
                 message: error instanceof Error ? error.message : "Failed to retry all parked timesheets"
+            };
+        }
+    }
+
+    // ============ Cutoff Processing APIs ============
+
+    /**
+     * Get cutoff settings (cutoff day)
+     */
+    public static async getCutoffSettings(): Promise<ApiResponse<CutoffSettings>> {
+        try {
+            const response = await this.request<CutoffSettings>(
+                `${API_ENDPOINTS.TIMETRACKING}/getCutoffSettings()`
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get cutoff settings"
+            };
+        }
+    }
+
+    /**
+     * Update cutoff day setting
+     * @param day - Cutoff day (1-28)
+     */
+    public static async updateCutoffDay(day: number): Promise<ApiResponse<{ success: boolean; message: string }>> {
+        try {
+            const response = await this.request<{ success: boolean; message: string }>(
+                `${API_ENDPOINTS.TIMETRACKING}/updateCutoffDay`,
+                "POST",
+                { day }
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to update cutoff day"
+            };
+        }
+    }
+
+    /**
+     * Preview items that would be processed in cutoff
+     */
+    public static async previewCutoffItems(): Promise<ApiResponse<CutoffPreviewItem[]>> {
+        try {
+            const response = await this.request<any>(
+                `${API_ENDPOINTS.TIMETRACKING}/previewCutoffItems()`
+            );
+
+            // Handle both array response and { value: [] } response
+            const data = Array.isArray(response) ? response : (response.value || []);
+
+            return {
+                success: true,
+                data: data as CutoffPreviewItem[]
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to preview cutoff items"
+            };
+        }
+    }
+
+    /**
+     * Process cutoff items (cancel WAs and post timesheets)
+     */
+    public static async processCutoffItems(): Promise<ApiResponse<CutoffProcessResult>> {
+        try {
+            const response = await this.request<CutoffProcessResult>(
+                `${API_ENDPOINTS.TIMETRACKING}/processCutoffItems`,
+                "POST"
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to process cutoff items"
+            };
+        }
+    }
+
+    /**
+     * Get cutoff processing progress
+     * @param batchId - Cutoff batch ID
+     */
+    public static async getCutoffProcessingProgress(batchId: string): Promise<ApiResponse<CutoffProgress>> {
+        try {
+            const response = await this.request<CutoffProgress>(
+                `${API_ENDPOINTS.TIMETRACKING}/getCutoffProcessingProgress(batchId='${batchId}')`
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get cutoff progress"
+            };
+        }
+    }
+
+    /**
+     * Get cutoff batch details with items
+     * @param batchId - Cutoff batch ID
+     */
+    public static async getCutoffBatchDetails(batchId: string): Promise<ApiResponse<CutoffBatchDetails>> {
+        try {
+            const response = await this.request<CutoffBatchDetails>(
+                `${API_ENDPOINTS.TIMETRACKING}/getCutoffBatchDetails(batchId='${batchId}')`
+            );
+
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get cutoff batch details"
+            };
+        }
+    }
+
+    /**
+     * Get cutoff processing history
+     * @param limit - Number of records to return
+     */
+    public static async getCutoffHistory(limit: number = 20): Promise<ApiResponse<CutoffHistoryItem[]>> {
+        try {
+            const response = await this.request<any>(
+                `${API_ENDPOINTS.TIMETRACKING}/getCutoffHistory(limit=${limit})`
+            );
+
+            // Handle both array response and { value: [] } response
+            const data = Array.isArray(response) ? response : (response.value || []);
+
+            return {
+                success: true,
+                data: data as CutoffHistoryItem[]
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Failed to get cutoff history"
             };
         }
     }

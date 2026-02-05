@@ -360,3 +360,83 @@ export interface RetryAllParkedResult {
     batchNumber?: number;
     message: string;
 }
+
+// ============ Cutoff Processing Interfaces ============
+
+export interface CutoffSettings {
+    cutoffDay: number;
+}
+
+export interface CutoffPreviewItem {
+    ID: string;
+    employeeId: string;
+    eventDate: string;
+    checkType: string;
+    checkedTime: string;
+    overlappingWAId: string;
+    overlappingWATimeType: string;
+    overlappingWATimeTypeName: string;
+    parkedWAApprovalStatus: string;
+    parkedAt: string;
+}
+
+export interface CutoffProcessResult {
+    success: boolean;
+    batchId: string | null;
+    batchNumber: number | null;
+    totalItems: number;
+    message: string;
+}
+
+export interface CutoffProgress {
+    batchId: string;
+    batchNumber: number;
+    status: string;
+    totalItems: number;
+    itemsProcessed: number;
+    itemsSucceeded: number;
+    itemsFailed: number;
+    itemsSkipped: number;
+    startedAt: string;
+    completedAt: string | null;
+    processedForMonth: string;
+    errorMessage: string | null;
+}
+
+export interface CutoffItemDetail {
+    itemId: string;
+    employeeId: string;
+    eventDate: string;
+    checkType: string;
+    checkedTime: string;
+    overlappingWAId: string;
+    overlappingWATimeType: string;
+    status: string;
+    waCancelledAt: string | null;
+    waCancelCPIStatus: number | null;
+    waCancelCPIResponse: string | null;
+    tsPostedAt: string | null;
+    tsPostCPIStatus: number | null;
+    tsPostCPIResponse: string | null;
+    sfTimeEventUUID: string | null;
+    errorMessage: string | null;
+    errorStage: string | null;
+}
+
+export interface CutoffBatchDetails extends CutoffProgress {
+    items: CutoffItemDetail[];
+}
+
+export interface CutoffHistoryItem {
+    batchId: string;
+    batchNumber: number;
+    status: string;
+    processedForMonth: string;
+    totalItems: number;
+    itemsProcessed: number;
+    itemsSucceeded: number;
+    itemsFailed: number;
+    itemsSkipped: number;
+    startedAt: string;
+    completedAt: string | null;
+}

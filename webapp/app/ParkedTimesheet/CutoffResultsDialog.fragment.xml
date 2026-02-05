@@ -1,0 +1,151 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog
+        id="idCutoffResultsDialog"
+        title="Cutoff Processing Results"
+        contentWidth="70rem"
+        contentHeight="35rem"
+        draggable="true"
+        resizable="true">
+
+        <customHeader>
+            <Bar>
+                <contentMiddle>
+                    <Title text="Cutoff Processing Results - Batch #{cutoff>/batchNumber}" />
+                </contentMiddle>
+                <contentRight>
+                    <ObjectStatus
+                        text="{cutoff>/status}"
+                        state="{= ${cutoff>/status} === 'COMPLETED' ? 'Success' : ${cutoff>/status} === 'FAILED' ? 'Error' : ${cutoff>/status} === 'IN_PROGRESS' ? 'Warning' : 'Information' }" />
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <VBox height="100%" class="sapUiSmallMargin">
+                <!-- Progress Section (shown during processing) -->
+                <VBox visible="{= ${cutoff>/status} === 'IN_PROGRESS' }" class="sapUiMediumMarginBottom">
+                    <ProgressIndicator
+                        displayValue="{cutoff>/progressText}"
+                        percentValue="{cutoff>/progressPercent}"
+                        state="Information"
+                        class="sapUiMediumMarginBottom" />
+                    <BusyIndicator text="Processing..." />
+                </VBox>
+
+                <!-- Summary Cards -->
+                <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
+                    <VBox class="sapUiSmallPadding">
+                        <ObjectNumber
+                            number="{cutoff>/totalItems}"
+                            unit="Total"
+                            state="Information" />
+                    </VBox>
+                    <VBox class="sapUiSmallPadding">
+                        <ObjectNumber
+                            number="{cutoff>/itemsProcessed}"
+                            unit="Processed"
+                            state="Information" />
+                    </VBox>
+                    <VBox class="sapUiSmallPadding">
+                        <ObjectNumber
+                            number="{cutoff>/itemsSucceeded}"
+                            unit="Succeeded"
+                            state="Success" />
+                    </VBox>
+                    <VBox class="sapUiSmallPadding">
+                        <ObjectNumber
+                            number="{cutoff>/itemsFailed}"
+                            unit="Failed"
+                            state="{= ${cutoff>/itemsFailed} > 0 ? 'Error' : 'Success' }" />
+                    </VBox>
+                    <VBox class="sapUiSmallPadding">
+                        <ObjectNumber
+                            number="{cutoff>/itemsSkipped}"
+                            unit="Skipped"
+                            state="{= ${cutoff>/itemsSkipped} > 0 ? 'Warning' : 'Success' }" />
+                    </VBox>
+                </HBox>
+
+                <!-- Processing Log -->
+                <Panel headerText="Processing Log" expandable="false">
+                    <Table
+                        items="{cutoff>/items}"
+                        mode="None"
+                        noDataText="No processing log available"
+                        growing="true"
+                        growingThreshold="50">
+                        <columns>
+                            <Column width="8rem">
+                                <Text text="Employee ID" />
+                            </Column>
+                            <Column width="8rem">
+                                <Text text="Event Date" />
+                            </Column>
+                            <Column width="5rem" hAlign="Center">
+                                <Text text="Type" />
+                            </Column>
+                            <Column width="8rem" hAlign="Center">
+                                <Text text="Status" />
+                            </Column>
+                            <Column width="10rem">
+                                <Text text="WA Cancel" />
+                            </Column>
+                            <Column width="10rem">
+                                <Text text="TS Post" />
+                            </Column>
+                            <Column>
+                                <Text text="Error" />
+                            </Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem
+                                type="Active"
+                                press="onCutoffItemPress">
+                                <cells>
+                                    <Text text="{cutoff>employeeId}" />
+                                    <Text text="{cutoff>eventDate}" />
+                                    <ObjectStatus
+                                        text="{cutoff>checkType}"
+                                        state="{= ${cutoff>checkType} === 'In' ? 'Success' : 'Information' }" />
+                                    <ObjectStatus
+                                        text="{cutoff>status}"
+                                        state="{= ${cutoff>status} === 'SUCCESS' ? 'Success' : ${cutoff>status} === 'FAILED' ? 'Error' : ${cutoff>status} === 'SKIPPED' ? 'Warning' : ${cutoff>status} === 'PENDING' ? 'None' : 'Information' }" />
+                                    <ObjectStatus
+                                        text="{= ${cutoff>waCancelCPIStatus} ? (${cutoff>waCancelCPIStatus} + ' ' + (${cutoff>waCancelCPIStatus} >= 200 &amp;&amp; ${cutoff>waCancelCPIStatus} &lt; 300 ? 'OK' : 'ERR')) : '-'}"
+                                        state="{= ${cutoff>waCancelCPIStatus} >= 200 &amp;&amp; ${cutoff>waCancelCPIStatus} &lt; 300 ? 'Success' : ${cutoff>waCancelCPIStatus} ? 'Error' : 'None' }" />
+                                    <ObjectStatus
+                                        text="{= ${cutoff>tsPostCPIStatus} ? (${cutoff>tsPostCPIStatus} + ' ' + (${cutoff>tsPostCPIStatus} >= 200 &amp;&amp; ${cutoff>tsPostCPIStatus} &lt; 300 ? 'OK' : 'ERR')) : '-'}"
+                                        state="{= ${cutoff>tsPostCPIStatus} >= 200 &amp;&amp; ${cutoff>tsPostCPIStatus} &lt; 300 ? 'Success' : ${cutoff>tsPostCPIStatus} ? 'Error' : 'None' }" />
+                                    <Text text="{cutoff>errorMessage}" />
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+
+                <!-- Timestamps -->
+                <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginTop">
+                    <Text text="Started: {cutoff>/startedAtFormatted}" />
+                    <Text text="Completed: {cutoff>/completedAtFormatted}" visible="{= !!${cutoff>/completedAt} }" />
+                </HBox>
+            </VBox>
+        </content>
+
+        <beginButton>
+            <Button
+                text="Refresh"
+                icon="sap-icon://refresh"
+                press="onRefreshCutoffResults"
+                visible="{= ${cutoff>/status} === 'IN_PROGRESS' }" />
+        </beginButton>
+
+        <endButton>
+            <Button
+                text="Close"
+                press="onCloseCutoffResultsDialog" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

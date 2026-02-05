@@ -1,7 +1,7 @@
 import BaseController from "../../controller/BaseController.controller";
 import JSONModel from "sap/ui/model/json/JSONModel";
 import { Apis } from "../../shared/apis";
-import { ParkedTimesheet } from "../../shared/types";
+import { ParkedTimesheet, CutoffPreviewItem, CutoffItemDetail } from "../../shared/types";
 import Event from "sap/ui/base/Event";
 import Input from "sap/m/Input";
 import DatePicker from "sap/m/DatePicker";
@@ -9,6 +9,8 @@ import Select from "sap/m/Select";
 import CheckBox from "sap/m/CheckBox";
 import MessageBox from "sap/m/MessageBox";
 import Control from "sap/ui/core/Control";
+import Dialog from "sap/m/Dialog";
+import Fragment from "sap/ui/core/Fragment";
 
 interface ParkedTimesheetModel {
     parkedItems: ParkedTimesheet[];
@@ -20,6 +22,27 @@ interface ParkedTimesheetModel {
     showCompleted: boolean;
 }
 
+interface CutoffModel {
+    cutoffDay: number;
+    targetMonth: string;
+    previewItems: CutoffPreviewItem[];
+    batchId: string | null;
+    batchNumber: number | null;
+    status: string;
+    totalItems: number;
+    itemsProcessed: number;
+    itemsSucceeded: number;
+    itemsFailed: number;
+    itemsSkipped: number;
+    items: CutoffItemDetail[];
+    startedAt: string | null;
+    completedAt: string | null;
+    startedAtFormatted: string;
+    completedAtFormatted: string;
+    progressPercent: number;
+    progressText: string;
+}
+
 /**
  * Parked Timesheet Controller
  * Manages timesheets waiting for WA approval before posting to SF
@@ -27,6 +50,9 @@ interface ParkedTimesheetModel {
  */
 export default class ParkedTimesheetController extends BaseController {
     private refreshTimer: number | null = null;
+    private cutoffPreviewDialog: Dialog | null = null;
+    private cutoffResultsDialog: Dialog | null = null;
+    private cutoffPollingTimer: number | null = null;
 
     public onInit(): void {
         const parkedModel = new JSONModel({
@@ -39,6 +65,29 @@ export default class ParkedTimesheetController extends BaseController {
             showCompleted: false
         });
         this.setViewModel(parkedModel, "parked");
+
+        // Initialize cutoff model
+        const cutoffModel = new JSONModel({
+            cutoffDay: 15,
+            targetMonth: "",
+            previewItems: [],
+            batchId: null,
+            batchNumber: null,
+            status: "",
+            totalItems: 0,
+            itemsProcessed: 0,
+            itemsSucceeded: 0,
+            itemsFailed: 0,
+            itemsSkipped: 0,
+            items: [],
+            startedAt: null,
+            completedAt: null,
+            startedAtFormatted: "",
+            completedAtFormatted: "",
+            progressPercent: 0,
+            progressText: "0 / 0"
+        });
+        this.setViewModel(cutoffModel, "cutoff");
 
         // Load data when route is matched
         this.getRouter().getRoute("RouteParkedTimesheet")?.attachPatternMatched(this.onRouteMatched, this);
@@ -306,6 +355,7 @@ export default class ParkedTimesheetController extends BaseController {
 
     public onExit(): void {
         this.stopAutoRefresh();
+        this.stopCutoffPolling();
     }
 
     public onNavBack(): void {
@@ -353,5 +403,259 @@ export default class ParkedTimesheetController extends BaseController {
         if (!timestamp) return "-";
         const date = new Date(timestamp);
         return date.toLocaleTimeString();
+    }
+
+    // ============ Cutoff Processing Methods ============
+
+    public onOpenSettings(): void {
+        this.navTo("RouteSettings");
+    }
+
+    public async onProcessCutoff(): Promise<void> {
+        console.log("[ParkedTimesheet] Process Cutoff clicked");
+
+        try {
+            this.setBusy(true);
+
+            // Load cutoff settings
+            const settingsResult = await Apis.getCutoffSettings();
+            if (settingsResult.success && settingsResult.data) {
+                const model = this.getViewModel("cutoff");
+                model.setProperty("/cutoffDay", settingsResult.data.cutoffDay);
+                this.updateTargetMonth(settingsResult.data.cutoffDay);
+            }
+
+            // Load preview items
+            const previewResult = await Apis.previewCutoffItems();
+            if (previewResult.success && previewResult.data) {
+                const model = this.getViewModel("cutoff");
+                model.setProperty("/previewItems", previewResult.data);
+            }
+
+            // Open preview dialog
+            await this.openCutoffPreviewDialog();
+
+        } catch (error) {
+            console.error("[ParkedTimesheet] Error loading cutoff preview:", error);
+            this.showError("Failed to load cutoff preview");
+        } finally {
+            this.setBusy(false);
+        }
+    }
+
+    private updateTargetMonth(cutoffDay: number): void {
+        const model = this.getViewModel("cutoff");
+        const today = new Date();
+
+        // Calculate target month (previous month)
+        let targetMonth = today.getMonth() - 1;
+        let targetYear = today.getFullYear();
+
+        if (targetMonth < 0) {
+            targetMonth = 11;
+            targetYear -= 1;
+        }
+
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+                          "July", "August", "September", "October", "November", "December"];
+
+        model.setProperty("/targetMonth", `${monthNames[targetMonth]} ${targetYear}`);
+    }
+
+    private async openCutoffPreviewDialog(): Promise<void> {
+        if (!this.cutoffPreviewDialog) {
+            this.cutoffPreviewDialog = await Fragment.load({
+                id: this.getView()?.getId(),
+                name: "timeTracking.monitor.app.ParkedTimesheet.CutoffPreviewDialog",
+                controller: this
+            }) as Dialog;
+            this.getView()?.addDependent(this.cutoffPreviewDialog);
+        }
+        this.cutoffPreviewDialog.open();
+    }
+
+    public onCloseCutoffPreviewDialog(): void {
+        if (this.cutoffPreviewDialog) {
+            this.cutoffPreviewDialog.close();
+        }
+    }
+
+    public async onExecuteCutoffProcessing(): Promise<void> {
+        const model = this.getViewModel("cutoff");
+        const previewItems = model.getProperty("/previewItems") as CutoffPreviewItem[];
+
+        if (previewItems.length === 0) {
+            this.showMessageToast("No items to process");
+            return;
+        }
+
+        MessageBox.confirm(
+            `Are you sure you want to process ${previewItems.length} parked timesheet(s)?\n\nThis will:\n1. Cancel ${previewItems.length} Work Assignment(s) in SF\n2. Post ${previewItems.length} timesheet(s) to SF`,
+            {
+                title: "Confirm Cutoff Processing",
+                onClose: async (action: string | null) => {
+                    if (action === "OK") {
+                        await this.executeCutoffProcessing();
+                    }
+                }
+            }
+        );
+    }
+
+    private async executeCutoffProcessing(): Promise<void> {
+        // Close preview dialog
+        this.onCloseCutoffPreviewDialog();
+
+        try {
+            this.setBusy(true);
+
+            const result = await Apis.processCutoffItems();
+
+            if (result.success && result.data) {
+                const model = this.getViewModel("cutoff");
+                model.setProperty("/batchId", result.data.batchId);
+                model.setProperty("/batchNumber", result.data.batchNumber);
+                model.setProperty("/status", "IN_PROGRESS");
+                model.setProperty("/totalItems", result.data.totalItems);
+                model.setProperty("/itemsProcessed", 0);
+                model.setProperty("/itemsSucceeded", 0);
+                model.setProperty("/itemsFailed", 0);
+                model.setProperty("/itemsSkipped", 0);
+                model.setProperty("/items", []);
+                model.setProperty("/progressPercent", 0);
+                model.setProperty("/progressText", `0 / ${result.data.totalItems}`);
+
+                // Open results dialog
+                await this.openCutoffResultsDialog();
+
+                // Start polling for progress
+                if (result.data.batchId) {
+                    this.startCutoffPolling(result.data.batchId);
+                }
+            } else {
+                this.showError(result.data?.message || result.message || "Failed to start cutoff processing");
+            }
+        } catch (error) {
+            console.error("[ParkedTimesheet] Error executing cutoff:", error);
+            this.showError("Failed to execute cutoff processing");
+        } finally {
+            this.setBusy(false);
+        }
+    }
+
+    private async openCutoffResultsDialog(): Promise<void> {
+        if (!this.cutoffResultsDialog) {
+            this.cutoffResultsDialog = await Fragment.load({
+                id: this.getView()?.getId(),
+                name: "timeTracking.monitor.app.ParkedTimesheet.CutoffResultsDialog",
+                controller: this
+            }) as Dialog;
+            this.getView()?.addDependent(this.cutoffResultsDialog);
+        }
+        this.cutoffResultsDialog.open();
+    }
+
+    public onCloseCutoffResultsDialog(): void {
+        this.stopCutoffPolling();
+        if (this.cutoffResultsDialog) {
+            this.cutoffResultsDialog.close();
+        }
+        // Refresh main data
+        void this.loadData();
+    }
+
+    private startCutoffPolling(batchId: string): void {
+        this.stopCutoffPolling();
+        this.cutoffPollingTimer = window.setInterval(() => {
+            void this.pollCutoffProgress(batchId);
+        }, 2000); // Poll every 2 seconds
+    }
+
+    private stopCutoffPolling(): void {
+        if (this.cutoffPollingTimer) {
+            clearInterval(this.cutoffPollingTimer);
+            this.cutoffPollingTimer = null;
+        }
+    }
+
+    private async pollCutoffProgress(batchId: string): Promise<void> {
+        try {
+            const result = await Apis.getCutoffBatchDetails(batchId);
+
+            if (result.success && result.data) {
+                const model = this.getViewModel("cutoff");
+                const data = result.data;
+
+                model.setProperty("/status", data.status);
+                model.setProperty("/totalItems", data.totalItems);
+                model.setProperty("/itemsProcessed", data.itemsProcessed);
+                model.setProperty("/itemsSucceeded", data.itemsSucceeded);
+                model.setProperty("/itemsFailed", data.itemsFailed);
+                model.setProperty("/itemsSkipped", data.itemsSkipped);
+                model.setProperty("/items", data.items || []);
+                model.setProperty("/startedAt", data.startedAt);
+                model.setProperty("/completedAt", data.completedAt);
+
+                // Format timestamps
+                if (data.startedAt) {
+                    model.setProperty("/startedAtFormatted", new Date(data.startedAt).toLocaleString());
+                }
+                if (data.completedAt) {
+                    model.setProperty("/completedAtFormatted", new Date(data.completedAt).toLocaleString());
+                }
+
+                // Calculate progress
+                const progressPercent = data.totalItems > 0 ? Math.round((data.itemsProcessed / data.totalItems) * 100) : 0;
+                model.setProperty("/progressPercent", progressPercent);
+                model.setProperty("/progressText", `${data.itemsProcessed} / ${data.totalItems}`);
+
+                // Stop polling if completed
+                if (data.status === "COMPLETED" || data.status === "FAILED" || data.status === "PARTIALLY_FAILED") {
+                    this.stopCutoffPolling();
+                    console.log("[ParkedTimesheet] Cutoff processing completed:", data.status);
+                }
+            }
+        } catch (error) {
+            console.error("[ParkedTimesheet] Error polling cutoff progress:", error);
+        }
+    }
+
+    public async onRefreshCutoffResults(): Promise<void> {
+        const model = this.getViewModel("cutoff");
+        const batchId = model.getProperty("/batchId") as string;
+
+        if (batchId) {
+            await this.pollCutoffProgress(batchId);
+        }
+    }
+
+    public onCutoffItemPress(event: Event): void {
+        const source = event.getSource() as Control;
+        const context = source.getBindingContext("cutoff");
+
+        if (!context) {
+            return;
+        }
+
+        const item = context.getObject() as CutoffItemDetail;
+
+        // Build details message
+        let details = `Employee: ${item.employeeId}\nDate: ${item.eventDate}\nCheck Type: ${item.checkType}\nStatus: ${item.status}\n`;
+
+        if (item.waCancelCPIStatus) {
+            details += `\nWA Cancel:\n  Status: ${item.waCancelCPIStatus}\n  Time: ${item.waCancelledAt ? new Date(item.waCancelledAt).toLocaleString() : '-'}`;
+        }
+
+        if (item.tsPostCPIStatus) {
+            details += `\n\nTS Post:\n  Status: ${item.tsPostCPIStatus}\n  Time: ${item.tsPostedAt ? new Date(item.tsPostedAt).toLocaleString() : '-'}\n  SF UUID: ${item.sfTimeEventUUID || '-'}`;
+        }
+
+        if (item.errorMessage) {
+            details += `\n\nError (${item.errorStage || 'Unknown'}):\n${item.errorMessage}`;
+        }
+
+        MessageBox.information(details, {
+            title: "Cutoff Item Details"
+        });
     }
 }
